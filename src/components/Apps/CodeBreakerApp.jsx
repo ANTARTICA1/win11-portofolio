@@ -1,53 +1,45 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { 
-  Shield, 
-  Key, 
-  RotateCcw, 
-  HelpCircle, 
-  Volume2, 
-  VolumeX, 
-  Lock, 
-  Unlock, 
-  Check, 
-  AlertCircle, 
-  CornerDownLeft, 
+import {
+  RotateCcw,
+  HelpCircle,
+  Volume2,
+  VolumeX,
   Delete,
-  Terminal,
-  Trophy
+  CornerDownLeft,
+  CheckCircle2,
+  XCircle,
+  X
 } from 'lucide-react';
-import { 
-  playHackerKeySound, 
-  playHackerDenySound, 
-  playHackerSuccessSound, 
-  playClickSound 
+import {
+  playHackerKeySound,
+  playHackerDenySound,
+  playHackerSuccessSound,
+  playClickSound
 } from '../../utils/sound';
 import './CodeBreakerApp.css';
 
 const DIFFICULTIES = {
-  novice: {
-    id: 'novice',
-    label: 'Novice Vault',
+  easy: {
+    id: 'easy',
+    label: '3 Digit',
     digits: 3,
-    maxAttempts: 8,
-    description: '3 digit rahasia, 8 kesempatan dekripsi.'
+    maxAttempts: 8
   },
-  operative: {
-    id: 'operative',
-    label: 'Cyber Operative',
+  standard: {
+    id: 'standard',
+    label: '4 Digit',
     digits: 4,
-    maxAttempts: 7,
-    description: '4 digit rahasia standar, 7 kesempatan dekripsi.'
+    maxAttempts: 7
   },
-  blackhat: {
-    id: 'blackhat',
-    label: 'Black Hat Elite',
+  hard: {
+    id: 'hard',
+    label: '5 Digit',
     digits: 5,
-    maxAttempts: 6,
-    description: '5 digit rahasia tingkat tinggi, 6 kesempatan dekripsi.'
+    maxAttempts: 6
   }
 };
 
-// Evaluate guess against target using standard Mastermind / Bulls & Cows logic
+// Standard Mastermind / Bulls & Cows evaluation
 const evaluateGuess = (guessArr, targetArr) => {
   let exact = 0;
   let misplaced = 0;
@@ -76,22 +68,28 @@ const evaluateGuess = (guessArr, targetArr) => {
   return { exact, misplaced, wrong };
 };
 
+const generateSecretCode = (digitsCount) => {
+  const pool = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+  const result = [];
+  while (result.length < digitsCount) {
+    const idx = Math.floor(Math.random() * pool.length);
+    result.push(pool.splice(idx, 1)[0]);
+  }
+  return result;
+};
+
 export const CodeBreakerApp = () => {
-  const [difficultyKey, setDifficultyKey] = useState('operative');
+  const [difficultyKey, setDifficultyKey] = useState('standard');
   const difficulty = DIFFICULTIES[difficultyKey];
 
-  const [secretCode, setSecretCode] = useState([]);
+  const [secretCode, setSecretCode] = useState(() => generateSecretCode(DIFFICULTIES.standard.digits));
   const [currentGuess, setCurrentGuess] = useState([]);
   const [history, setHistory] = useState([]);
   const [gameStatus, setGameStatus] = useState('playing'); // 'playing' | 'won' | 'lost'
-  const [showIntel, setShowIntel] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [dialRotation, setDialRotation] = useState(0);
-
-  // Deduction notes for digits 0-9: 'normal' | 'eliminated' | 'confirmed'
   const [digitNotes, setDigitNotes] = useState(() => Array(10).fill('normal'));
 
-  // Streak & stats
   const [stats, setStats] = useState(() => {
     try {
       const saved = localStorage.getItem('cb_stats_v1');
@@ -101,50 +99,37 @@ export const CodeBreakerApp = () => {
     }
   });
 
-  const logEndRef = useRef(null);
+  const containerRef = useRef(null);
+  const activeRowRef = useRef(null);
 
-  // Generate a secret target code of N unique random digits (0-9)
-  const generateSecretCode = useCallback((digitsCount) => {
-    const pool = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
-    const result = [];
-    while (result.length < digitsCount) {
-      const idx = Math.floor(Math.random() * pool.length);
-      result.push(pool.splice(idx, 1)[0]);
-    }
-    return result;
-  }, []);
-
-  // Start new round
   const startNewGame = useCallback((diffKey = difficultyKey) => {
     const targetDiff = DIFFICULTIES[diffKey];
-    const newTarget = generateSecretCode(targetDiff.digits);
-    setSecretCode(newTarget);
+    setSecretCode(generateSecretCode(targetDiff.digits));
     setCurrentGuess([]);
     setHistory([]);
     setGameStatus('playing');
     setDigitNotes(Array(10).fill('normal'));
-    setDialRotation(prev => prev + 90);
-  }, [difficultyKey, generateSecretCode]);
-
-  useEffect(() => {
-    startNewGame(difficultyKey);
   }, [difficultyKey]);
 
-  useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [history]);
+  const handleDifficultyChange = (newKey) => {
+    if (newKey === difficultyKey) return;
+    if (soundEnabled) playClickSound();
+    setDifficultyKey(newKey);
+    startNewGame(newKey);
+  };
 
-  // Handle number input
+  useEffect(() => {
+    activeRowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, [history.length]);
+
   const handleInputDigit = useCallback((digit) => {
     if (gameStatus !== 'playing') return;
     if (currentGuess.length >= difficulty.digits) return;
 
     if (soundEnabled) playHackerKeySound();
-    setCurrentGuess(prev => [...prev, String(digit)]);
-    setDialRotation(prev => prev + 25);
+    setCurrentGuess(prev => (prev.length < difficulty.digits ? [...prev, String(digit)] : prev));
   }, [gameStatus, currentGuess.length, difficulty.digits, soundEnabled]);
 
-  // Handle backspace
   const handleBackspace = useCallback(() => {
     if (gameStatus !== 'playing') return;
     if (currentGuess.length === 0) return;
@@ -152,14 +137,13 @@ export const CodeBreakerApp = () => {
     setCurrentGuess(prev => prev.slice(0, -1));
   }, [gameStatus, currentGuess.length, soundEnabled]);
 
-  // Handle clear all
   const handleClear = useCallback(() => {
     if (gameStatus !== 'playing') return;
+    if (currentGuess.length === 0) return;
     if (soundEnabled) playClickSound();
     setCurrentGuess([]);
-  }, [gameStatus, soundEnabled]);
+  }, [gameStatus, currentGuess.length, soundEnabled]);
 
-  // Submit current guess
   const handleSubmit = useCallback(() => {
     if (gameStatus !== 'playing') return;
     if (currentGuess.length !== difficulty.digits) return;
@@ -174,9 +158,7 @@ export const CodeBreakerApp = () => {
     const newHistory = [...history, newAttempt];
     setHistory(newHistory);
     setCurrentGuess([]);
-    setDialRotation(prev => prev + 60);
 
-    // Auto mark eliminated digits if entire guess has 0 matches
     if (evaluation.exact === 0 && evaluation.misplaced === 0) {
       setDigitNotes(prev => {
         const next = [...prev];
@@ -190,7 +172,6 @@ export const CodeBreakerApp = () => {
       });
     }
 
-    // Check Win
     if (evaluation.exact === difficulty.digits) {
       setGameStatus('won');
       if (soundEnabled) playHackerSuccessSound();
@@ -208,7 +189,6 @@ export const CodeBreakerApp = () => {
       return;
     }
 
-    // Check Loss
     if (newHistory.length >= difficulty.maxAttempts) {
       setGameStatus('lost');
       if (soundEnabled) playHackerDenySound();
@@ -223,7 +203,6 @@ export const CodeBreakerApp = () => {
       return;
     }
 
-    // Normal step sound
     if (soundEnabled) {
       if (evaluation.exact > 0 || evaluation.misplaced > 0) {
         playClickSound();
@@ -233,12 +212,15 @@ export const CodeBreakerApp = () => {
     }
   }, [gameStatus, currentGuess, difficulty, secretCode, history, soundEnabled]);
 
-  // Global Keyboard listener
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Don't trap if modal open
-      if (showIntel) {
-        if (e.key === 'Escape') setShowIntel(false);
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+      const parentWin = containerRef.current?.closest('.win-window');
+      if (parentWin && !parentWin.classList.contains('is-active')) return;
+
+      if (showHelp) {
+        if (e.key === 'Escape') setShowHelp(false);
         return;
       }
 
@@ -253,15 +235,19 @@ export const CodeBreakerApp = () => {
         handleClear();
       } else if (e.key === 'Enter') {
         e.preventDefault();
-        handleSubmit();
+        if (gameStatus === 'playing') {
+          handleSubmit();
+        } else {
+          if (soundEnabled) playClickSound();
+          startNewGame();
+        }
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showIntel, handleInputDigit, handleBackspace, handleClear, handleSubmit]);
+  }, [showHelp, gameStatus, soundEnabled, handleInputDigit, handleBackspace, handleClear, handleSubmit, startNewGame]);
 
-  // Toggle deduction note for a number (normal -> eliminated -> confirmed -> normal)
   const toggleDigitNote = (num) => {
     if (soundEnabled) playClickSound();
     setDigitNotes(prev => {
@@ -274,388 +260,367 @@ export const CodeBreakerApp = () => {
     });
   };
 
+  const hasAnyNotes = digitNotes.some(n => n !== 'normal');
   const attemptsLeft = Math.max(0, difficulty.maxAttempts - history.length);
+  const activeRowIndex = gameStatus === 'playing' ? history.length : -1;
 
   return (
-    <div className="cb-container">
-      {/* Header Bar */}
-      <header className="cb-header">
-        <div className="cb-brand">
-          <div className="cb-brand-icon">
-            <Shield size={20} />
-          </div>
-          <div>
-            <div className="cb-brand-title">
-              CYBER CODE BREAKER
-              <span className="cb-version-tag">v2.0</span>
-            </div>
-            <div className="cb-brand-sub">Vault Override &amp; Passcode Decryption Protocol</div>
+    <div className="cb-app" ref={containerRef}>
+      {/* Compact Native Toolbar */}
+      <header className="cb-toolbar">
+        <div className="cb-toolbar-left">
+          <div className="cb-segmented" role="tablist" aria-label="Pilih jumlah digit">
+            {Object.values(DIFFICULTIES).map((diff) => (
+              <button
+                key={diff.id}
+                type="button"
+                role="tab"
+                aria-selected={difficultyKey === diff.id}
+                className={`cb-seg-btn ${difficultyKey === diff.id ? 'is-active' : ''}`}
+                onClick={() => handleDifficultyChange(diff.id)}
+              >
+                {diff.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="cb-toolbar">
-          <select 
-            className="cb-difficulty-select"
-            value={difficultyKey}
-            onChange={(e) => setDifficultyKey(e.target.value)}
-            disabled={gameStatus !== 'playing' && history.length > 0}
-            title="Tingkat Kesulitan"
-          >
-            <option value="novice">Novice (3 Digit, 8 Kesempatan)</option>
-            <option value="operative">Operative (4 Digit, 7 Kesempatan)</option>
-            <option value="blackhat">Black Hat (5 Digit, 6 Kesempatan)</option>
-          </select>
+        <div className="cb-toolbar-right">
+          <div className="cb-stats" title={`Rekor streak terbaik: ${stats.bestStreak}`}>
+            <span>Menang <strong>{stats.wins}</strong></span>
+            <span className="cb-stats-sep" aria-hidden="true">/</span>
+            <span>Streak <strong>{stats.streak}</strong></span>
+          </div>
 
-          <button 
-            className="cb-btn cb-btn-primary" 
-            onClick={() => { playClickSound(); startNewGame(); }}
-            title="Mulai target baru"
-          >
-            <RotateCcw size={14} />
-            <span>Target Baru</span>
-          </button>
+          <div className="cb-toolbar-actions">
+            <button
+              type="button"
+              className="cb-tool-btn"
+              onClick={() => { if (soundEnabled) playClickSound(); startNewGame(); }}
+              title="Mulai permainan baru"
+            >
+              <RotateCcw size={14} />
+              <span className="cb-tool-label">Baru</span>
+            </button>
 
-          <button 
-            className="cb-btn" 
-            onClick={() => { playClickSound(); setShowIntel(true); }}
-            title="Panduan Protokol"
-          >
-            <HelpCircle size={14} />
-            <span>Intel</span>
-          </button>
+            <button
+              type="button"
+              className="cb-tool-btn cb-icon-only"
+              onClick={() => { if (soundEnabled) playClickSound(); setShowHelp(true); }}
+              title="Cara bermain"
+              aria-label="Cara bermain"
+            >
+              <HelpCircle size={15} />
+            </button>
 
-          <button 
-            className="cb-btn" 
-            onClick={() => setSoundEnabled(prev => !prev)}
-            title={soundEnabled ? 'Matikan Suara' : 'Aktifkan Suara'}
-          >
-            {soundEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-          </button>
+            <button
+              type="button"
+              className="cb-tool-btn cb-icon-only"
+              onClick={() => setSoundEnabled(prev => !prev)}
+              title={soundEnabled ? 'Matikan suara' : 'Aktifkan suara'}
+              aria-label={soundEnabled ? 'Matikan suara' : 'Aktifkan suara'}
+            >
+              {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Main Body */}
-      <div className="cb-body">
-        {/* Left Side: The Vault & Input Keypad */}
-        <section className="cb-left-panel">
-          <div className="cb-vault-display">
-            {/* Status Pill */}
-            {gameStatus === 'playing' && (
-              <div className="cb-status-pill cb-status-playing">
-                <Terminal size={13} />
-                <span>DECRYPTING VAULT PROTOCOL</span>
-              </div>
-            )}
-            {gameStatus === 'won' && (
-              <div className="cb-status-pill cb-status-won">
-                <Unlock size={13} />
-                <span>ACCESS GRANTED: PROTOCOL BREACHED</span>
-              </div>
-            )}
-            {gameStatus === 'lost' && (
-              <div className="cb-status-pill cb-status-lost">
-                <Lock size={13} />
-                <span>LOCKDOWN INITIATED: ACCESS DENIED</span>
+      {/* Main Responsive Workspace */}
+      <main className="cb-workspace">
+        <div className="cb-layout">
+          {/* Board Column */}
+          <section className="cb-board-section" aria-label="Papan percobaan">
+            {gameStatus !== 'playing' && (
+              <div className={`cb-result-banner is-${gameStatus}`} role="status">
+                <div className="cb-result-main">
+                  <div className="cb-result-icon">
+                    {gameStatus === 'won' ? <CheckCircle2 size={18} /> : <XCircle size={18} />}
+                  </div>
+                  <div className="cb-result-text">
+                    <div className="cb-result-heading">
+                      {gameStatus === 'won'
+                        ? `Kode terpecahkan dalam ${history.length} percobaan`
+                        : 'Kesempatan habis'}
+                    </div>
+                    <div className="cb-result-sub">
+                      <span>Kode rahasia:</span>
+                      <span className="cb-secret-inline">
+                        {secretCode.map((d, i) => (
+                          <kbd key={i} className="cb-secret-digit">{d}</kbd>
+                        ))}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="cb-primary-btn cb-result-btn"
+                  onClick={() => { if (soundEnabled) playClickSound(); startNewGame(); }}
+                >
+                  Main Lagi
+                </button>
               </div>
             )}
 
-            {/* Central Vault Dial Graphic */}
-            <div 
-              className={`cb-vault-circle ${gameStatus === 'won' ? 'unlocked' : gameStatus === 'lost' ? 'lockdown' : ''}`}
-            >
-              <div 
-                className="cb-vault-pulse-ring" 
-                style={{ transform: `rotate(${dialRotation}deg)`, transition: 'transform 0.4s ease' }} 
-              />
-              {gameStatus === 'won' ? (
-                <Unlock size={44} color="#34d399" />
-              ) : gameStatus === 'lost' ? (
-                <Lock size={44} color="#f87171" />
-              ) : (
-                <Key size={38} color="#38bdf8" />
-              )}
+            <div className="cb-board-header">
+              <span className="cb-section-label">
+                {gameStatus === 'playing'
+                  ? `Sisa ${attemptsLeft} dari ${difficulty.maxAttempts} percobaan`
+                  : `Riwayat (${history.length}/${difficulty.maxAttempts})`}
+              </span>
+              <div className="cb-legend">
+                <span className="cb-legend-item" title="Angka benar dan posisi tepat">
+                  <span className="cb-dot is-exact" /> Tepat
+                </span>
+                <span className="cb-legend-item" title="Angka ada di kode, posisi berbeda">
+                  <span className="cb-dot is-misplaced" /> Pindah
+                </span>
+              </div>
             </div>
 
-            {/* Code Slots Row */}
-            <div className="cb-slots-row">
-              {Array.from({ length: difficulty.digits }).map((_, idx) => {
-                const digit = currentGuess[idx];
-                const isActive = idx === currentGuess.length && gameStatus === 'playing';
+            <div className="cb-rows">
+              {Array.from({ length: difficulty.maxAttempts }).map((_, rowIdx) => {
+                const attempt = history[rowIdx];
+                const isActiveRow = rowIdx === activeRowIndex;
+                const isFutureRow = !attempt && !isActiveRow;
+
                 return (
-                  <div 
-                    key={idx} 
-                    className={`cb-slot ${isActive ? 'active' : ''} ${digit !== undefined ? 'filled' : ''}`}
+                  <div
+                    key={rowIdx}
+                    ref={isActiveRow ? activeRowRef : null}
+                    className={`cb-row ${attempt ? 'is-submitted' : ''} ${isActiveRow ? 'is-active' : ''} ${isFutureRow ? 'is-future' : ''}`}
                   >
-                    {digit !== undefined ? digit : ''}
-                    {isActive && <div className="cb-slot-cursor" />}
+                    <span className="cb-row-index">{rowIdx + 1}</span>
+
+                    <div className={`cb-tiles digits-${difficulty.digits}`}>
+                      {Array.from({ length: difficulty.digits }).map((__, colIdx) => {
+                        const value = attempt
+                          ? attempt.guess[colIdx]
+                          : isActiveRow
+                            ? currentGuess[colIdx]
+                            : undefined;
+                        const isCursor = isActiveRow && colIdx === currentGuess.length;
+                        const isRowWon = attempt && attempt.exact === difficulty.digits;
+
+                        return (
+                          <div
+                            key={colIdx}
+                            className={`cb-tile ${value !== undefined ? 'is-filled' : ''} ${isCursor ? 'is-cursor' : ''} ${isRowWon ? 'is-win' : ''}`}
+                          >
+                            {value !== undefined ? value : ''}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <div className="cb-feedback">
+                      {attempt ? (
+                        <>
+                          <div className="cb-pegs" aria-hidden="true">
+                            {Array.from({ length: attempt.exact }).map((__, i) => (
+                              <span key={`e-${i}`} className="cb-dot is-exact" />
+                            ))}
+                            {Array.from({ length: attempt.misplaced }).map((__, i) => (
+                              <span key={`m-${i}`} className="cb-dot is-misplaced" />
+                            ))}
+                            {Array.from({ length: attempt.wrong }).map((__, i) => (
+                              <span key={`w-${i}`} className="cb-dot is-empty" />
+                            ))}
+                          </div>
+                          <div className="cb-feedback-text">
+                            {attempt.exact === 0 && attempt.misplaced === 0 ? (
+                              <span className="cb-fb-none">0 cocok</span>
+                            ) : (
+                              <>
+                                {attempt.exact > 0 && (
+                                  <span className="cb-fb-exact">{attempt.exact} tepat</span>
+                                )}
+                                {attempt.misplaced > 0 && (
+                                  <span className="cb-fb-misplaced">{attempt.misplaced} pindah</span>
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </>
+                      ) : isActiveRow ? (
+                        <span className="cb-active-hint">
+                          {currentGuess.length}/{difficulty.digits}
+                        </span>
+                      ) : (
+                        <span className="cb-future-dash" aria-hidden="true">-</span>
+                      )}
+                    </div>
                   </div>
                 );
               })}
             </div>
+          </section>
 
-            {/* Attempts Remaining Meter */}
-            <div className="cb-attempts-bar">
-              <span>KESEMPATAN: {attemptsLeft} / {difficulty.maxAttempts}</span>
-              <div className="cb-attempts-dots">
-                {Array.from({ length: difficulty.maxAttempts }).map((_, i) => {
-                  const isRemaining = i < attemptsLeft;
-                  const isWarning = attemptsLeft <= 2;
-                  const isDanger = attemptsLeft === 1;
+          {/* Controls Column */}
+          <aside className="cb-controls-section" aria-label="Tombol angka dan catatan">
+            <div className="cb-card cb-keypad-card">
+              <div className="cb-numpad">
+                {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => {
+                  const note = digitNotes[parseInt(num, 10)];
                   return (
-                    <div 
-                      key={i} 
-                      className={`cb-attempt-dot ${isRemaining ? (isDanger ? 'danger' : isWarning ? 'warning' : 'remaining') : ''}`}
-                    />
+                    <button
+                      key={num}
+                      type="button"
+                      className={`cb-key ${note === 'eliminated' ? 'is-eliminated' : ''} ${note === 'confirmed' ? 'is-confirmed' : ''}`}
+                      onClick={() => handleInputDigit(num)}
+                      disabled={gameStatus !== 'playing' || currentGuess.length >= difficulty.digits}
+                    >
+                      {num}
+                    </button>
+                  );
+                })}
+
+                <button
+                  type="button"
+                  className="cb-key cb-key-util"
+                  onClick={handleClear}
+                  disabled={gameStatus !== 'playing' || currentGuess.length === 0}
+                  title="Kosongkan baris (Delete)"
+                >
+                  Clear
+                </button>
+
+                <button
+                  type="button"
+                  className={`cb-key ${digitNotes[0] === 'eliminated' ? 'is-eliminated' : ''} ${digitNotes[0] === 'confirmed' ? 'is-confirmed' : ''}`}
+                  onClick={() => handleInputDigit('0')}
+                  disabled={gameStatus !== 'playing' || currentGuess.length >= difficulty.digits}
+                >
+                  0
+                </button>
+
+                <button
+                  type="button"
+                  className="cb-key cb-key-util"
+                  onClick={handleBackspace}
+                  disabled={gameStatus !== 'playing' || currentGuess.length === 0}
+                  title="Hapus satu digit (Backspace)"
+                  aria-label="Hapus satu digit"
+                >
+                  <Delete size={17} />
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="cb-primary-btn cb-submit-btn"
+                onClick={handleSubmit}
+                disabled={gameStatus !== 'playing' || currentGuess.length !== difficulty.digits}
+              >
+                <CornerDownLeft size={15} />
+                <span>Periksa Kode</span>
+              </button>
+            </div>
+
+            <div className="cb-card cb-notes-card">
+              <div className="cb-notes-header">
+                <span className="cb-section-label">Catatan Angka</span>
+                {hasAnyNotes ? (
+                  <button
+                    type="button"
+                    className="cb-link-btn"
+                    onClick={() => { if (soundEnabled) playClickSound(); setDigitNotes(Array(10).fill('normal')); }}
+                  >
+                    Reset
+                  </button>
+                ) : (
+                  <span className="cb-notes-hint">Klik untuk coret / tandai</span>
+                )}
+              </div>
+
+              <div className="cb-notes-grid">
+                {['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => {
+                  const idx = parseInt(digit, 10);
+                  const note = digitNotes[idx];
+                  return (
+                    <button
+                      key={digit}
+                      type="button"
+                      className={`cb-note-chip is-${note}`}
+                      onClick={() => toggleDigitNote(idx)}
+                      title={`Angka ${digit}: ${note === 'eliminated' ? 'Dicoret' : note === 'confirmed' ? 'Ditandai ada' : 'Netral'}`}
+                    >
+                      {digit}
+                    </button>
                   );
                 })}
               </div>
             </div>
-          </div>
+          </aside>
+        </div>
+      </main>
 
-          {/* Keypad Digits 0 - 9 */}
-          <div className="cb-keypad">
-            {['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'].map((num) => {
-              const isEliminated = digitNotes[parseInt(num, 10)] === 'eliminated';
-              return (
-                <button
-                  key={num}
-                  className={`cb-key-btn ${isEliminated ? 'eliminated' : ''}`}
-                  onClick={() => handleInputDigit(num)}
-                  disabled={gameStatus !== 'playing'}
-                >
-                  {num}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Action Row */}
-          <div className="cb-keypad-actions">
-            <button 
-              className="cb-action-btn"
-              onClick={handleBackspace}
-              disabled={gameStatus !== 'playing' || currentGuess.length === 0}
-              title="Hapus 1 digit (Backspace)"
-            >
-              <Delete size={15} />
-              <span>HAPUS</span>
-            </button>
-
-            <button 
-              className="cb-action-btn"
-              onClick={handleClear}
-              disabled={gameStatus !== 'playing' || currentGuess.length === 0}
-              title="Hapus semua slot"
-            >
-              <span>RESET</span>
-            </button>
-
-            <button 
-              className="cb-action-btn submit"
-              onClick={handleSubmit}
-              disabled={gameStatus !== 'playing' || currentGuess.length !== difficulty.digits}
-              title="Kirim kode tebakan (Enter)"
-            >
-              <CornerDownLeft size={16} />
-              <span>DECRYPT</span>
-            </button>
-          </div>
-        </section>
-
-        {/* Right Side: Telemetry Log & Deduction Tracker */}
-        <section className="cb-right-panel">
-          <div className="cb-panel-title">
-            <span>LOG TELEMETRI DEKRIPSI ({history.length}/{difficulty.maxAttempts})</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '11px', color: '#94a3b8' }}>
-              <Trophy size={13} color="#fbbf24" />
-              <span>Menang: {stats.wins}</span>
-              <span>Streak: {stats.streak}</span>
+      {/* Clean Help Dialog */}
+      {showHelp && (
+        <div className="cb-dialog-overlay" onClick={() => setShowHelp(false)}>
+          <div
+            className="cb-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cb-help-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="cb-dialog-header">
+              <h2 id="cb-help-title">Cara Bermain Code Breaker</h2>
+              <button
+                type="button"
+                className="cb-tool-btn cb-icon-only"
+                onClick={() => setShowHelp(false)}
+                aria-label="Tutup panduan"
+              >
+                <X size={15} />
+              </button>
             </div>
-          </div>
 
-          {/* Attempt Log List */}
-          {history.length === 0 ? (
-            <div className="cb-log-empty">
-              <Shield size={36} opacity={0.3} />
-              <div>Belum ada percobaan dekripsi.</div>
-              <div style={{ fontSize: '11px', opacity: 0.7 }}>
-                Masukkan {difficulty.digits} digit pada keypad atau keyboard lalu tekan DECRYPT.
-              </div>
-            </div>
-          ) : (
-            <div className="cb-log-list">
-              {history.map((item) => (
-                <div key={item.attemptNum} className="cb-log-item">
-                  <div className="cb-log-left">
-                    <span className="cb-log-num">#{String(item.attemptNum).padStart(2, '0')}</span>
-                    <div className="cb-log-digits">
-                      {item.guess.map((d, dIdx) => (
-                        <div key={dIdx} className="cb-log-digit-chip">{d}</div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="cb-log-badges">
-                    <span className="cb-badge cb-badge-exact" title="Digit benar & posisi tepat">
-                      <Check size={11} /> {item.exact} POSISI
-                    </span>
-                    <span className="cb-badge cb-badge-misplaced" title="Digit ada di kode tapi posisi lain">
-                      {item.misplaced} SALAH POSISI
-                    </span>
-                    {item.wrong > 0 && (
-                      <span className="cb-badge cb-badge-wrong" title="Digit tidak ada di kode">
-                        {item.wrong} BUKAN KODE
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-              <div ref={logEndRef} />
-            </div>
-          )}
-
-          {/* Deduction Helper Card (Digit Tracker 0-9) */}
-          <div className="cb-deduction-card">
-            <div className="cb-deduction-header">
-              <span>CATATAN DEDUKSI DIGIT (Klik untuk menandai):</span>
-              <span style={{ fontSize: '10px', opacity: 0.75 }}>Bukan Kode / Dipastikan</span>
-            </div>
-            <div className="cb-deduction-grid">
-              {['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => {
-                const note = digitNotes[parseInt(digit, 10)];
-                return (
-                  <button
-                    key={digit}
-                    className={`cb-deduction-chip ${note}`}
-                    onClick={() => toggleDigitNote(parseInt(digit, 10))}
-                    title={`Digit ${digit}: ${note === 'eliminated' ? 'Bukan Kode' : note === 'confirmed' ? 'Dipastikan Ada' : 'Netral'}`}
-                  >
-                    {digit}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      </div>
-
-      {/* Security Intel Modal (How to Play) */}
-      {showIntel && (
-        <div className="cb-modal-overlay" onClick={() => setShowIntel(false)}>
-          <div className="cb-modal-box" onClick={(e) => e.stopPropagation()}>
-            <div className="cb-modal-title">
-              <Shield size={18} />
-              <span>PANDUAN PROTOKOL CYBER CODE BREAKER</span>
-            </div>
-            <div className="cb-modal-content">
-              <p style={{ marginBottom: '12px' }}>
-                Tujuan Anda adalah meretas brankas keamanan rahasia dengan memecahkan kombinasi angka terenkripsi sebelum batas percobaan habis.
+            <div className="cb-dialog-body">
+              <p>
+                Tebak kombinasi {difficulty.digits} angka unik (0 sampai 9, tanpa angka yang sama) dalam {difficulty.maxAttempts} kali percobaan.
               </p>
 
-              <div className="cb-rule-row">
-                <span className="cb-badge cb-badge-exact" style={{ minWidth: '85px' }}>
-                  <Check size={11} /> N POSISI
-                </span>
-                <div>
-                  <strong>Digit Tepat di Posisi Benar:</strong> Angka tersebut ada di dalam kode rahasia dan berada tepat di slot yang Anda tebak.
+              <div className="cb-rules-list">
+                <div className="cb-rule-item">
+                  <span className="cb-dot is-exact cb-dot-lg" />
+                  <div>
+                    <strong>Tepat</strong>
+                    <p>Angka ada di kode rahasia dan posisinya sudah benar.</p>
+                  </div>
+                </div>
+
+                <div className="cb-rule-item">
+                  <span className="cb-dot is-misplaced cb-dot-lg" />
+                  <div>
+                    <strong>Pindah</strong>
+                    <p>Angka ada di kode rahasia, tetapi berada di posisi lain.</p>
+                  </div>
+                </div>
+
+                <div className="cb-rule-item">
+                  <span className="cb-dot is-empty cb-dot-lg" />
+                  <div>
+                    <strong>Tidak cocok</strong>
+                    <p>Angka tidak terdapat dalam kode rahasia.</p>
+                  </div>
                 </div>
               </div>
 
-              <div className="cb-rule-row">
-                <span className="cb-badge cb-badge-misplaced" style={{ minWidth: '85px' }}>
-                  N SALAH POSISI
-                </span>
-                <div>
-                  <strong>Digit Ada di Posisi Lain:</strong> Angka tersebut ada di dalam kode rahasia, tetapi posisinya berada di slot yang berbeda.
-                </div>
-              </div>
-
-              <div className="cb-rule-row">
-                <span className="cb-badge cb-badge-wrong" style={{ minWidth: '85px' }}>
-                  N BUKAN KODE
-                </span>
-                <div>
-                  <strong>Digit Tidak Ada:</strong> Angka tersebut sama sekali tidak termasuk dalam kombinasi rahasia.
-                </div>
-              </div>
-
-              <div style={{ marginTop: '14px', padding: '10px', background: 'rgba(56, 189, 248, 0.1)', borderRadius: '6px', border: '1px solid rgba(56, 189, 248, 0.25)', fontSize: '11.5px' }}>
-                <strong>Tips Taktis:</strong> Anda dapat mengetik langsung dari keyboard komputer Anda (angka 0-9, Backspace, Enter). Klik angka pada panel "Catatan Deduksi Digit" di kanan bawah untuk mencoret angka yang sudah dipastikan salah.
-              </div>
+              <p className="cb-dialog-tip">
+                Gunakan keyboard (0-9, Backspace, Enter) untuk input cepat, atau klik angka pada Catatan Angka untuk mencoret dan menandai kandidat digit.
+              </p>
             </div>
 
-            <div style={{ marginTop: '18px', display: 'flex', justifyContent: 'flex-end' }}>
-              <button 
-                className="cb-btn cb-btn-primary" 
-                onClick={() => { playClickSound(); setShowIntel(false); }}
+            <div className="cb-dialog-footer">
+              <button
+                type="button"
+                className="cb-primary-btn"
+                onClick={() => { if (soundEnabled) playClickSound(); setShowHelp(false); }}
               >
-                Paham, Siap Retas
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Won Modal Overlay */}
-      {gameStatus === 'won' && (
-        <div className="cb-modal-overlay">
-          <div className="cb-modal-box cb-result-modal">
-            <Unlock size={52} color="#34d399" style={{ margin: '0 auto 12px' }} />
-            <div className="cb-result-title won">ACCESS GRANTED</div>
-            <div style={{ fontSize: '13px', color: '#cbd5e1' }}>
-              Protokol keamanan berhasil diretas dalam {history.length} percobaan!
-            </div>
-
-            <div className="cb-result-code">
-              {secretCode.map((digit, i) => (
-                <div key={i} className="cb-result-chip won">{digit}</div>
-              ))}
-            </div>
-
-            <div style={{ fontSize: '12px', color: '#94a3b8', marginBottom: '20px' }}>
-              Win Streak: <strong>{stats.streak}</strong> berturut-turut | Total Dekripsi: <strong>{stats.wins}</strong>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '10px' }}>
-              <button 
-                className="cb-btn cb-btn-primary" 
-                style={{ padding: '8px 20px', fontSize: '13px' }}
-                onClick={() => { playClickSound(); startNewGame(); }}
-              >
-                Retas Target Berikutnya
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Lost Modal Overlay */}
-      {gameStatus === 'lost' && (
-        <div className="cb-modal-overlay">
-          <div className="cb-modal-box cb-result-modal">
-            <Lock size={52} color="#f87171" style={{ margin: '0 auto 12px' }} />
-            <div className="cb-result-title lost">SYSTEM LOCKDOWN</div>
-            <div style={{ fontSize: '13px', color: '#cbd5e1' }}>
-              Batas percobaan habis. Brankas terkunci secara permanen.
-            </div>
-
-            <div style={{ marginTop: '12px', fontSize: '11.5px', color: '#94a3b8' }}>
-              KODE RAHASIA SEBENARNYA:
-            </div>
-
-            <div className="cb-result-code">
-              {secretCode.map((digit, i) => (
-                <div key={i} className="cb-result-chip lost">{digit}</div>
-              ))}
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', marginTop: '16px' }}>
-              <button 
-                className="cb-btn cb-btn-primary" 
-                style={{ padding: '8px 20px', fontSize: '13px' }}
-                onClick={() => { playClickSound(); startNewGame(); }}
-              >
-                Ulangi Dekripsi
+                Mengerti
               </button>
             </div>
           </div>

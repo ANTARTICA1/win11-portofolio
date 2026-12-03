@@ -510,9 +510,9 @@ export function App() {
         initialPosition: { x: 80 + (windows.length % 5) * 25, y: 35 + (windows.length % 5) * 20 }
       },
       codebreaker: {
-        title: 'Cyber Code Breaker - Vault Protocol',
+        title: 'Code Breaker',
         icon: 'codebreaker',
-        initialSize: { width: 880, height: 620 },
+        initialSize: { width: 820, height: 590 },
         initialPosition: { x: 85 + (windows.length % 5) * 25, y: 35 + (windows.length % 5) * 20 }
       }
     };

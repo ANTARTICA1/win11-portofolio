@@ -4,15 +4,13 @@ import { WinIcon } from '../Common/WinIcon';
 import { INITIAL_USER, RECRUITER_SUMMARY } from '../../data/fileSystem';
 import { playClickSound } from '../../utils/sound';
 import { useWindow } from '../Windows/WindowContext';
-import { TerminalHack } from './TerminalHack';
 
 export const TerminalApp = ({ onLaunchApp }) => {
   const winCtx = useWindow();
-  const [isHackMode, setIsHackMode] = useState(false);
   const [history, setHistory] = useState([
     {
       type: 'system',
-      text: `Microsoft Windows [Version 10.0.26200.9457]\n(c) Microsoft Corporation. All rights reserved.\n\nKetik 'help' untuk melihat daftar perintah yang tersedia.\nKetik 'hack' untuk memainkan game simulasi peretasan (cybersecurity).\n`
+      text: `Microsoft Windows [Version 10.0.26200.9457]\n(c) Microsoft Corporation. All rights reserved.\n\nKetik 'help' untuk melihat daftar perintah yang tersedia.\nKetik 'codebreaker' untuk meluncurkan game Cyber Code Breaker Vault.\n`
     }
   ]);
   const [inputVal, setInputVal] = useState('');
@@ -78,7 +76,8 @@ export const TerminalApp = ({ onLaunchApp }) => {
 Daftar Perintah yang Tersedia:
 --------------------------------------------------
   help          : Menampilkan seluruh daftar perintah
-  hack / cyber  : [MINIGAME] Fallout-style Cybersecurity Terminal Hack
+  codebreaker   : [GAME] Membuka game dekripsi Cyber Code Breaker (Vault Protocol)
+  cipher / vault: Alias untuk meluncurkan game Cyber Code Breaker
   whoami        : Informasi profil dan spesialisasi developer
   skills        : Ringkasan keahlian teknis (Tech Stack)
   projects      : Daftar proyek unggulan yang telah diselesaikan
@@ -231,13 +230,16 @@ LinkedIn : ${INITIAL_USER.linkedin}
 `;
         break;
 
+      case 'codebreaker':
+      case 'cipher':
+      case 'vault':
       case 'hack':
       case 'cyber':
       case 'fallout':
       case 'cyberhack':
       case 'terminalhack':
-        setIsHackMode(true);
-        output = `[+] Menginisialisasi modul RobCo Termlink / Cyber Security Terminal Hack...\n[+] Memuat memory dump dan protokol enkripsi kata sandi...\n[+] Silakan pilih kata sandi pada antarmuka hacking di bawah ini.`;
+        if (onLaunchApp) onLaunchApp('codebreaker');
+        output = `[+] Menginisialisasi modul Cyber Code Breaker (Vault Protocol)...\n[+] Membuka antarmuka dekripsi brankas cyber...`;
         break;
 
       case 'game':
@@ -245,10 +247,10 @@ LinkedIn : ${INITIAL_USER.linkedin}
         output = `
 Daftar Mini Game yang Tersedia:
 --------------------------------------------------
-1. hack      : Mini game peretasan terminal ala Fallout (Tebak Password Memori)
-2. solitaire : Permainan kartu Windows Classic Solitaire dengan animasi cascade kartu
-3. chess     : Permainan catur interaktif Windows Chess (vs Bot AI Minimax)
-4. dino      : Permainan arcade Chrome Dino Runner
+1. codebreaker : Permainan taktis dekripsi brankas cyber (Cyber Code Breaker)
+2. solitaire   : Permainan kartu Windows Classic Solitaire dengan animasi cascade kartu
+3. chess       : Permainan catur interaktif Windows Chess (vs Bot AI Minimax)
+4. dino        : Permainan arcade Chrome Dino Runner
 
 Ketik nama perintah di atas langsung di terminal untuk memainkannya.
 `;
@@ -295,7 +297,7 @@ Petunjuk eksperimen rahasia telah dipecah dan disebarkan ke beberapa tempat:
 3. [Unduhan]       : Downloads   -> 'memo_asisten_jadul.txt' (Pemanggilan Asisten 90-an)
 4. [Kalkulator]    : Coba masukkan angka '1337' atau '6969' pada aplikasi Calculator
 5. [Shortcut Run]  : Tekan Alt+R lalu coba ketik 'bsod', 'clippy', 'solitaire', atau 'chess'
-6. [Terminal Hack] : Ketik 'hack' di terminal ini untuk mini-game decrypt password Fallout
+6. [Code Breaker]  : Ketik 'codebreaker' di terminal ini untuk mini-game dekripsi brankas
 7. [Solitaire]     : Ketik 'solitaire' di terminal untuk membuka kartu Windows klasik
 8. [Chess vs Bot]  : Ketik 'chess' di terminal untuk bermain catur melawan AI
 ======================================================================
@@ -517,7 +519,7 @@ Ketik 'secret' untuk daftar misteri tersembunyi.
       </div>
 
       <div
-        onClick={() => { if (!isHackMode) inputRef.current?.focus(); }}
+        onClick={() => { inputRef.current?.focus(); }}
         style={{
           flex: 1,
           width: '100%',
@@ -541,28 +543,18 @@ Ketik 'secret' untuk daftar misteri tersembunyi.
         </div>
       ))}
 
-      {isHackMode ? (
-        <TerminalHack onExit={() => {
-          setIsHackMode(false);
-          setHistory(prev => [
-            ...prev,
-            { type: 'system', text: '\n[+] Sesi simulasi Terminal Hack ditutup. Kembali ke Command Prompt.\n' }
-          ]);
-          setTimeout(() => inputRef.current?.focus(), 100);
-        }} />
-      ) : (
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ color: '#cccccc', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
-            C:\Users\KRISNA&gt;
-          </span>
-          <input
-            ref={inputRef}
-            type="text"
-            className="selectable"
-            value={inputVal}
-            onChange={(e) => setInputVal(e.target.value)}
-            onKeyDown={handleKeyDown}
-            autoFocus
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span style={{ color: '#cccccc', fontWeight: 'normal', whiteSpace: 'nowrap' }}>
+          C:\Users\KRISNA&gt;
+        </span>
+        <input
+          ref={inputRef}
+          type="text"
+          className="selectable"
+          value={inputVal}
+          onChange={(e) => setInputVal(e.target.value)}
+          onKeyDown={handleKeyDown}
+          autoFocus
             spellCheck={false}
             style={{
               flex: 1,
@@ -576,7 +568,6 @@ Ketik 'secret' untuk daftar misteri tersembunyi.
             }}
           />
         </div>
-      )}
 
       <div ref={terminalEndRef} />
       </div>

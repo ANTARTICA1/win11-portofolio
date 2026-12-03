@@ -44,6 +44,7 @@ export const StartMenu = ({ isOpen, onClose, onLaunchApp, onOpenFile, onRestart,
     { id: 'settings', name: 'Settings', icon: 'settings' },
 
     { id: 'terminal', name: 'Command Prompt', icon: 'terminal' },
+    { id: 'codebreaker', name: 'Cyber Code Breaker', icon: 'codebreaker' },
     { id: 'solitaire', name: 'Solitaire', icon: 'solitaire' },
     { id: 'chess', name: 'Chess', icon: 'chess' },
     { id: 'dino', name: 'Dino Runner', icon: 'chrome_dino' },

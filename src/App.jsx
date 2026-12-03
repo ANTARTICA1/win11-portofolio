@@ -37,6 +37,7 @@ const ChromeDinoGame = lazy(() => import('./components/Apps/ChromeDinoGame').the
 const NeuroFlyApp = lazy(() => import('./components/Apps/NeuroFlyApp').then(m => ({ default: m.NeuroFlyApp })));
 const SolitaireApp = lazy(() => import('./components/Apps/SolitaireApp').then(m => ({ default: m.SolitaireApp })));
 const ChessApp = lazy(() => import('./components/Apps/ChessApp').then(m => ({ default: m.ChessApp })));
+const CodeBreakerApp = lazy(() => import('./components/Apps/CodeBreakerApp').then(m => ({ default: m.CodeBreakerApp })));
 const MicrosoftStoreApp = lazy(() => import('./components/Apps/VisionDeckApp').then(m => ({ default: m.VisionDeckApp })));
 
 const AppLoadingSkeleton = () => (
@@ -507,6 +508,12 @@ export function App() {
         icon: 'chess',
         initialSize: { width: 880, height: 640 },
         initialPosition: { x: 80 + (windows.length % 5) * 25, y: 35 + (windows.length % 5) * 20 }
+      },
+      codebreaker: {
+        title: 'Cyber Code Breaker - Vault Protocol',
+        icon: 'codebreaker',
+        initialSize: { width: 880, height: 620 },
+        initialPosition: { x: 85 + (windows.length % 5) * 25, y: 35 + (windows.length % 5) * 20 }
       }
     };
 
@@ -852,6 +859,14 @@ export function App() {
             <ChessApp />
           </Suspense>
         );
+      case 'codebreaker':
+      case 'cipher':
+      case 'vault':
+        return (
+          <Suspense fallback={<AppLoadingSkeleton />}>
+            <CodeBreakerApp />
+          </Suspense>
+        );
       case 'settings':
       case 'clock':
         return (
@@ -990,7 +1005,7 @@ export function App() {
               else if (cmd === 'dino' || cmd === 'chrome://dino') launchApp('dino');
               else if (cmd === 'solitaire' || cmd === 'sol') launchApp('solitaire');
               else if (cmd === 'chess' || cmd === 'catur') launchApp('chess');
-              else if (cmd === 'hack' || cmd === 'cyber' || cmd === 'fallout') launchApp('terminal');
+              else if (cmd === 'codebreaker' || cmd === 'cipher' || cmd === 'vault' || cmd === 'hack' || cmd === 'cyber' || cmd === 'fallout') launchApp('codebreaker');
               else if (cmd === 'store' || cmd === 'ms-store' || cmd === 'market' || cmd === 'katalog') launchApp('ms-store');
               else if (cmd === 'visiondeck' || cmd === 'motto' || cmd === 'deck' || cmd === 'manifesto') launchApp('ms-store');
               else if (cmd === 'onlyus') launchApp('chrome', { projectId: 'onlyus' });

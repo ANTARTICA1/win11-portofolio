@@ -1179,7 +1179,7 @@ PANDUAN SINGKAT:
      * Recycle Bin      : Buka 'FILE RAHASIA.txt' (Protokol Crash & Ringkasan)
      * Folder Documents : Buka 'clue_arcade_1986.txt' (Kode Arcade Legendaris)
      * Folder Downloads : Buka 'memo_asisten_jadul.txt' (Asisten Kantor 90-an)
-     * Terminal         : Ketik 'secret' atau 'hints' untuk melihat peta petunjuk, atau 'hack' untuk mini game Fallout
+     * Terminal         : Ketik 'secret' atau 'hints' untuk melihat peta petunjuk, atau 'codebreaker' untuk game dekripsi brankas rahasia
      * Calculator       : Coba hitung angka khusus seperti 1337
      * Solitaire        : Mainkan kartu Klondike klasik dengan animasi cascade legendaris
      * Chess (Catur)    : Mainkan catur melawan Bot AI (Pemula, Menengah, Master)`;
@@ -1344,6 +1344,13 @@ export const DESKTOP_ITEMS = [
     icon: "chess"
   },
   {
+    id: "codebreaker",
+    name: "Code Breaker",
+    type: "app",
+    app: "codebreaker",
+    icon: "codebreaker"
+  },
+  {
     id: "curriculum_vitae",
     name: "Curriculum Vitae.pdf",
     type: "file",
@@ -1423,8 +1430,8 @@ Berikut adalah catatan eksperimen rahasia yang aktif di sistem Windows 11 ini:
 4. [Frekuensi Kalkulator]
    - Buka aplikasi Calculator di desktop, hitung angka khusus seperti 1337, 6969, 404, atau 42.
 
-5. [Terminal Hack & Scavenger Hunt Map]
-   - Buka Command Prompt / Terminal, ketik 'hack' untuk memainkan mini game decrypt kata sandi Fallout, atau 'secret' / 'matrix' untuk melihat peta sistem.
+5. [Cyber Code Breaker & Scavenger Hunt Map]
+   - Buka Cyber Code Breaker di desktop atau ketik 'codebreaker' di Terminal, untuk memainkan game dekripsi brankas rahasia, atau ketik 'secret' / 'matrix' untuk melihat peta sistem.
 
 6. [Retro Solitaire Classic]
    - Buka Solitaire di desktop atau ketik 'solitaire' di Run (Alt+R) untuk memainkan game kartu klasik dengan animasi kartu memantul Windows legendaris.

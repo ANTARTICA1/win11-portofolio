@@ -13,7 +13,7 @@ const CLIPPY_QUOTES = [
   'Psst... petunjuk eksperimen rahasia tersebar di folder Documents, Downloads, dan Recycle Bin.',
   'Ingin melihat simulasi crash? Coba ketik "bsod" di Run dialog (Alt+R) atau ketuk logo Windows 5x!',
   'Para gamer sejati: coba tekan tombol panah Konami Code (Atas Atas Bawah Bawah Kiri Kanan Kiri Kanan B A) di desktop!',
-  'Ketik "hack" di Command Prompt kalau mau menguji kemampuan peretasan terminal ala Fallout.'
+  'Ketik "codebreaker" di Command Prompt atau buka iconnya di Desktop untuk game dekripsi brankas cyber rahasia.'
 ];
 
 const QA_DATABASE = [
@@ -61,7 +61,7 @@ const QA_DATABASE = [
     id: 'secrets',
     label: 'Ada Rahasia Apa di OS ini?',
     keywords: ['rahasia', 'secret', 'easter', 'egg', 'cheat', 'game', 'konami', 'misteri'],
-    answer: 'Eksperimen rahasia yang bisa dicoba: 1. Ketik "hack" di CMD untuk game decrypt password Fallout. 2. Masukkan angka 1337 di Calculator. 3. Tekan Konami Code (Atas Atas Bawah Bawah Kiri Kanan Kiri Kanan B A) di desktop untuk perayaan konfeti!',
+    answer: 'Eksperimen rahasia yang bisa dicoba: 1. Buka "Cyber Code Breaker" di desktop atau ketik "codebreaker" di CMD untuk game decrypt brankas. 2. Masukkan angka 1337 di Calculator. 3. Tekan Konami Code (Atas Atas Bawah Bawah Kiri Kanan Kiri Kanan B A) di desktop untuk perayaan konfeti!',
     actionLabel: 'Buka Terminal CMD',
     actionType: 'terminal'
   }
@@ -85,7 +85,7 @@ const TOUR_STEPS = [
   {
     step: 3,
     title: 'Mini Games & Tantangan',
-    desc: 'Suka tantangan? Buka Command Prompt lalu ketik "hack" untuk memainkan mini game decrypt password Fallout, atau bersantai dengan Windows Solitaire dan Catur melawan Bot AI!',
+    desc: 'Suka tantangan? Buka Cyber Code Breaker di Desktop atau ketik "codebreaker" di CMD untuk game decrypt brankas rahasia, atau bersantai dengan Windows Solitaire dan Catur melawan Bot AI!',
     actionText: 'Main Catur vs Bot',
     actionTarget: 'chess'
   },

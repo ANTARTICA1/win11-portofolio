@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import {
   RotateCcw,
   HelpCircle,
@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   XCircle,
   Lightbulb,
+  Award,
   X
 } from 'lucide-react';
 import {
@@ -18,6 +19,10 @@ import {
   playClickSound
 } from '../../utils/sound';
 import './CodeBreakerApp.css';
+
+const VictoryRewardModal = lazy(() =>
+  import('../Common/VictoryRewardModal').then(m => ({ default: m.VictoryRewardModal }))
+);
 
 const DIFFICULTIES = {
   easy: {
@@ -89,6 +94,7 @@ export const CodeBreakerApp = () => {
   const [history, setHistory] = useState([]);
   const [gameStatus, setGameStatus] = useState('playing'); // 'playing' | 'won' | 'lost'
   const [showHelp, setShowHelp] = useState(false);
+  const [showReward, setShowReward] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [revealedHints, setRevealedHints] = useState({}); // { [slotIndex]: digit }
 
@@ -110,6 +116,7 @@ export const CodeBreakerApp = () => {
     setCurrentGuess([]);
     setHistory([]);
     setGameStatus('playing');
+    setShowReward(false);
     setRevealedHints({});
   }, [difficultyKey]);
 
@@ -214,6 +221,7 @@ export const CodeBreakerApp = () => {
 
     if (exactCount === difficulty.digits) {
       setGameStatus('won');
+      setShowReward(true);
       if (soundEnabled) playHackerSuccessSound();
 
       setStats(prev => {
@@ -263,6 +271,7 @@ export const CodeBreakerApp = () => {
         if (e.key === 'Escape') setShowHelp(false);
         return;
       }
+      if (showReward) return;
 
       if (e.key >= '0' && e.key <= '9') {
         e.preventDefault();
@@ -286,7 +295,7 @@ export const CodeBreakerApp = () => {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [showHelp, gameStatus, soundEnabled, handleInputDigit, handleBackspace, handleClear, handleSubmit, startNewGame]);
+  }, [showHelp, showReward, gameStatus, soundEnabled, handleInputDigit, handleBackspace, handleClear, handleSubmit, startNewGame]);
 
   const attemptsLeft = Math.max(0, difficulty.maxAttempts - history.length);
   const activeRowIndex = gameStatus === 'playing' ? history.length : -1;
@@ -391,13 +400,25 @@ export const CodeBreakerApp = () => {
                     </div>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="cb-primary-btn cb-result-btn"
-                  onClick={() => { if (soundEnabled) playClickSound(); startNewGame(); }}
-                >
-                  Main Lagi
-                </button>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  {gameStatus === 'won' && (
+                    <button
+                      type="button"
+                      className="cb-tool-btn"
+                      onClick={() => { if (soundEnabled) playClickSound(); setShowReward(true); }}
+                    >
+                      <Award size={14} />
+                      <span>Sertifikat</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="cb-primary-btn cb-result-btn"
+                    onClick={() => { if (soundEnabled) playClickSound(); startNewGame(); }}
+                  >
+                    Main Lagi
+                  </button>
+                </div>
               </div>
             )}
 
@@ -638,6 +659,23 @@ export const CodeBreakerApp = () => {
             </div>
           </div>
         </div>
+      )}
+      {/* Shared Victory Reward & Certificate Modal (lazy-loaded on win) */}
+      {showReward && (
+        <Suspense fallback={null}>
+          <VictoryRewardModal
+            isOpen={showReward}
+            gameKey="codebreaker"
+            gameTitle="Code Breaker"
+            awardTitle="Penakluk Code Breaker"
+            modeLabel={difficulty.label}
+            metricLabel="Percobaan"
+            metricValue={`${history.length} / ${difficulty.maxAttempts}`}
+            summaryText={`Berhasil memecahkan kode ${difficulty.label} dalam ${history.length} percobaan.`}
+            onClose={() => setShowReward(false)}
+            onPlayAgain={() => startNewGame()}
+          />
+        </Suspense>
       )}
     </div>
   );

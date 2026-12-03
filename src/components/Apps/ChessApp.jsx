@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
 import { Chess } from 'chess.js';
-import { RotateCcw, ArrowLeftRight, Play, Trophy, AlertTriangle, ShieldCheck } from 'lucide-react';
+import { RotateCcw, ArrowLeftRight, Play, Trophy, AlertTriangle, ShieldCheck, Award } from 'lucide-react';
 import { ChessPiece } from './ChessPieces';
 import { findBestMove } from './ChessEngine';
 import { 
@@ -11,6 +11,16 @@ import {
   playClickSound 
 } from '../../utils/sound';
 import './ChessApp.css';
+
+const VictoryRewardModal = lazy(() =>
+  import('../Common/VictoryRewardModal').then(m => ({ default: m.VictoryRewardModal }))
+);
+
+const DIFFICULTY_LABELS = {
+  easy: 'Pemula',
+  medium: 'Menengah',
+  hard: 'Master'
+};
 
 const FILES = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const RANKS = ['8', '7', '6', '5', '4', '3', '2', '1'];
@@ -30,6 +40,8 @@ export const ChessApp = () => {
   const [promotionPending, setPromotionPending] = useState(null); // { from, to }
   const [gameStatus, setGameStatus] = useState('active'); // 'active' | 'check' | 'checkmate' | 'draw'
   const [statusMessage, setStatusMessage] = useState('Giliran Anda (Putih)');
+  const [playerWon, setPlayerWon] = useState(false);
+  const [showReward, setShowReward] = useState(false);
 
   const boardRef = useRef(null);
 
@@ -39,8 +51,15 @@ export const ChessApp = () => {
 
     if (chess.isCheckmate()) {
       setGameStatus('checkmate');
-      const winner = chess.turn() === 'w' ? 'Hitam' : 'Putih';
+      const winnerColor = chess.turn() === 'w' ? 'b' : 'w';
+      const winner = winnerColor === 'w' ? 'Putih' : 'Hitam';
       setStatusMessage(`SKAKMAT - ${winner} Menang!`);
+      if (winnerColor === playerColor) {
+        setPlayerWon(true);
+        setShowReward(true);
+      } else {
+        setPlayerWon(false);
+      }
       playChessGameOverSound();
       return;
     }
@@ -213,6 +232,8 @@ export const ChessApp = () => {
     setCapturedBlack([]);
     setPromotionPending(null);
     setGameStatus('active');
+    setPlayerWon(false);
+    setShowReward(false);
     setStatusMessage(playerColor === 'w' ? 'Giliran Anda (Putih)' : 'Komputer Sedang Berpikir (Putih)...');
     playClickSound();
   };
@@ -233,6 +254,8 @@ export const ChessApp = () => {
     setSelectedSquare(null);
     setLegalMoves([]);
     setMoveHistory(history);
+    setPlayerWon(false);
+    setShowReward(false);
     updateCapturedPieces();
     updateGameStatus();
   };
@@ -416,6 +439,18 @@ export const ChessApp = () => {
             <span>{statusMessage}</span>
           </div>
 
+          {playerWon && (
+            <button
+              type="button"
+              className="chess-btn accent"
+              style={{ justifyContent: 'center', width: '100%' }}
+              onClick={() => { playClickSound(); setShowReward(true); }}
+            >
+              <Award size={14} />
+              <span>Lihat Sertifikat</span>
+            </button>
+          )}
+
           {/* Captured Pieces Display */}
           <div className="chess-captured-box">
             <div style={{ fontSize: '11px', color: '#9ca3af', fontWeight: 600 }}>Tangkapan Hitam (Bidak Putih):</div>
@@ -470,6 +505,23 @@ export const ChessApp = () => {
           </div>
         </div>
       </div>
+      {/* Shared Victory Reward & Certificate Modal (lazy-loaded on win) */}
+      {showReward && (
+        <Suspense fallback={null}>
+          <VictoryRewardModal
+            isOpen={showReward}
+            gameKey="chess"
+            gameTitle="Catur"
+            awardTitle="Juara Catur Portofolio"
+            modeLabel={`Bot ${DIFFICULTY_LABELS[difficulty] || 'Menengah'}`}
+            metricLabel="Langkah"
+            metricValue={`${Math.max(1, Math.ceil(moveHistory.length / 2))} langkah`}
+            summaryText={`Berhasil mengalahkan Bot Catur (${DIFFICULTY_LABELS[difficulty] || 'Menengah'}) melalui skakmat.`}
+            onClose={() => setShowReward(false)}
+            onPlayAgain={handleResetGame}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

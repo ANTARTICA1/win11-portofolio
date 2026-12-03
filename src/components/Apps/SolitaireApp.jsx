@@ -1,7 +1,11 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { RotateCcw, Play, Trophy, FastForward } from 'lucide-react';
+import React, { useState, useEffect, useRef, useCallback, lazy, Suspense } from 'react';
+import { RotateCcw, Play, FastForward, Award } from 'lucide-react';
 import { playCardSlideSound, playHackerSuccessSound, playClickSound } from '../../utils/sound';
 import './SolitaireApp.css';
+
+const VictoryRewardModal = lazy(() =>
+  import('../Common/VictoryRewardModal').then(m => ({ default: m.VictoryRewardModal }))
+);
 
 const SUITS = [
   { name: 'spades', symbol: '♠', color: 'black' },
@@ -51,6 +55,7 @@ export const SolitaireApp = () => {
   const [timeSec, setTimeSec] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isWon, setIsWon] = useState(false);
+  const [showReward, setShowReward] = useState(false);
 
   const canvasRef = useRef(null);
   const animFrameRef = useRef(null);
@@ -85,6 +90,7 @@ export const SolitaireApp = () => {
     setTimeSec(0);
     setIsPlaying(true);
     setIsWon(false);
+    setShowReward(false);
 
     if (animFrameRef.current) {
       cancelAnimationFrame(animFrameRef.current);
@@ -306,6 +312,7 @@ export const SolitaireApp = () => {
     const totalFoundations = foundations.reduce((sum, f) => sum + f.length, 0);
     if (totalFoundations === 52 && !isWon) {
       setIsWon(true);
+      setShowReward(true);
       playHackerSuccessSound();
     }
   }, [foundations, isWon]);
@@ -338,6 +345,8 @@ export const SolitaireApp = () => {
     setTableau([[], [], [], [], [], [], []]);
     setScore(prev => prev + 500);
     setIsWon(true);
+    setShowReward(true);
+    playHackerSuccessSound();
   };
 
   // -------------------------------------------------------------
@@ -701,27 +710,58 @@ export const SolitaireApp = () => {
       {/* The Iconic Win Bouncing Cards Cascade Canvas */}
       {isWon && <canvas ref={canvasRef} className="solitaire-win-canvas" />}
 
-      {/* Victory Dialog Modal */}
-      {isWon && (
-        <div className="solitaire-victory-modal">
-          <Trophy size={42} color="#facc15" style={{ margin: '0 auto 12px' }} />
-          <div className="solitaire-victory-title">VICTORY!</div>
-          <div className="solitaire-victory-stats">
-            Selamat! Anda berhasil menyelesaikan Windows Classic Solitaire.
-            <br />
-            Skor Akhir: <strong>{score}</strong> | Total Langkah: <strong>{moves}</strong>
-            <br />
-            Waktu: <strong>{Math.floor(timeSec / 60)} menit {timeSec % 60} detik</strong>
-          </div>
+      {/* Reopen Certificate Bar when viewing cascade */}
+      {isWon && !showReward && (
+        <div
+          style={{
+            position: 'absolute',
+            bottom: '16px',
+            left: '50%',
+            transform: 'translateX(-50%)',
+            zIndex: 30,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+            padding: '8px 12px',
+            borderRadius: '8px',
+            background: 'rgba(24, 24, 27, 0.9)',
+            border: '1px solid rgba(255, 255, 255, 0.16)'
+          }}
+        >
           <button
             type="button"
             className="solitaire-btn accent"
-            style={{ margin: '0 auto', padding: '8px 20px', fontSize: '13px' }}
+            onClick={() => { playClickSound(); setShowReward(true); }}
+          >
+            <Award size={13} />
+            <span>Lihat Sertifikat</span>
+          </button>
+          <button
+            type="button"
+            className="solitaire-btn"
             onClick={initGame}
           >
             Main Lagi
           </button>
         </div>
+      )}
+
+      {/* Shared Victory Reward & Certificate Modal (lazy-loaded on win) */}
+      {showReward && (
+        <Suspense fallback={null}>
+          <VictoryRewardModal
+            isOpen={showReward}
+            gameKey="solitaire"
+            gameTitle="Klondike Solitaire"
+            awardTitle="Juara Klondike Solitaire"
+            modeLabel="Classic"
+            metricLabel="Skor & Langkah"
+            metricValue={`${score} · ${moves} langkah`}
+            summaryText={`Berhasil menuntaskan seluruh tumpukan kartu dalam ${Math.floor(timeSec / 60)} menit ${timeSec % 60} detik.`}
+            onClose={() => setShowReward(false)}
+            onPlayAgain={initGame}
+          />
+        </Suspense>
       )}
     </div>
   );

@@ -8,6 +8,7 @@
   font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
   user-select: none;
   overflow: hidden;
+  position: relative;
 }
 
 .chess-toolbar {

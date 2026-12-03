@@ -8,6 +8,7 @@ import {
   CornerDownLeft,
   CheckCircle2,
   XCircle,
+  Lightbulb,
   X
 } from 'lucide-react';
 import {
@@ -23,49 +24,48 @@ const DIFFICULTIES = {
     id: 'easy',
     label: '3 Digit',
     digits: 3,
-    maxAttempts: 8
+    maxAttempts: 7,
+    maxHints: 1
   },
   standard: {
     id: 'standard',
     label: '4 Digit',
     digits: 4,
-    maxAttempts: 7
+    maxAttempts: 7,
+    maxHints: 1
   },
   hard: {
     id: 'hard',
     label: '5 Digit',
     digits: 5,
-    maxAttempts: 6
+    maxAttempts: 8,
+    maxHints: 2
   }
 };
 
-// Standard Mastermind / Bulls & Cows evaluation
-const evaluateGuess = (guessArr, targetArr) => {
-  let exact = 0;
-  let misplaced = 0;
-
-  const targetRemaining = [];
-  const guessRemaining = [];
+// Per-tile evaluation (Wordle-style): 'exact' | 'misplaced' | 'absent'
+const evaluateTiles = (guessArr, targetArr) => {
+  const states = Array(targetArr.length).fill('absent');
+  const remainingCounts = {};
 
   for (let i = 0; i < targetArr.length; i++) {
     if (guessArr[i] === targetArr[i]) {
-      exact++;
+      states[i] = 'exact';
     } else {
-      targetRemaining.push(targetArr[i]);
-      guessRemaining.push(guessArr[i]);
+      remainingCounts[targetArr[i]] = (remainingCounts[targetArr[i]] || 0) + 1;
     }
   }
 
-  for (let i = 0; i < guessRemaining.length; i++) {
-    const idx = targetRemaining.indexOf(guessRemaining[i]);
-    if (idx !== -1) {
-      misplaced++;
-      targetRemaining.splice(idx, 1);
+  for (let i = 0; i < guessArr.length; i++) {
+    if (states[i] === 'exact') continue;
+    const d = guessArr[i];
+    if (remainingCounts[d] > 0) {
+      states[i] = 'misplaced';
+      remainingCounts[d]--;
     }
   }
 
-  const wrong = targetArr.length - exact - misplaced;
-  return { exact, misplaced, wrong };
+  return states;
 };
 
 const generateSecretCode = (digitsCount) => {
@@ -78,6 +78,8 @@ const generateSecretCode = (digitsCount) => {
   return result;
 };
 
+const STATE_PRIORITY = { unused: 0, absent: 1, misplaced: 2, exact: 3 };
+
 export const CodeBreakerApp = () => {
   const [difficultyKey, setDifficultyKey] = useState('standard');
   const difficulty = DIFFICULTIES[difficultyKey];
@@ -88,7 +90,7 @@ export const CodeBreakerApp = () => {
   const [gameStatus, setGameStatus] = useState('playing'); // 'playing' | 'won' | 'lost'
   const [showHelp, setShowHelp] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
-  const [digitNotes, setDigitNotes] = useState(() => Array(10).fill('normal'));
+  const [revealedHints, setRevealedHints] = useState({}); // { [slotIndex]: digit }
 
   const [stats, setStats] = useState(() => {
     try {
@@ -108,7 +110,7 @@ export const CodeBreakerApp = () => {
     setCurrentGuess([]);
     setHistory([]);
     setGameStatus('playing');
-    setDigitNotes(Array(10).fill('normal'));
+    setRevealedHints({});
   }, [difficultyKey]);
 
   const handleDifficultyChange = (newKey) => {
@@ -121,6 +123,21 @@ export const CodeBreakerApp = () => {
   useEffect(() => {
     activeRowRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [history.length]);
+
+  // Compute automatic per-digit keypad status from guess history + revealed hints
+  const keyStates = {};
+  history.forEach((attempt) => {
+    attempt.guess.forEach((digit, idx) => {
+      const nextState = attempt.states[idx];
+      const prevState = keyStates[digit] || 'unused';
+      if (STATE_PRIORITY[nextState] > STATE_PRIORITY[prevState]) {
+        keyStates[digit] = nextState;
+      }
+    });
+  });
+  Object.values(revealedHints).forEach((digit) => {
+    keyStates[digit] = 'exact';
+  });
 
   const handleInputDigit = useCallback((digit) => {
     if (gameStatus !== 'playing') return;
@@ -144,35 +161,58 @@ export const CodeBreakerApp = () => {
     setCurrentGuess([]);
   }, [gameStatus, currentGuess.length, soundEnabled]);
 
+  const hintsUsed = Object.keys(revealedHints).length;
+  const hintsLeft = Math.max(0, difficulty.maxHints - hintsUsed);
+
+  const handleHint = () => {
+    if (gameStatus !== 'playing' || hintsLeft <= 0) return;
+
+    // Prefer revealing a slot that hasn't been guessed exact yet and isn't already hinted
+    const solvedSlots = new Set();
+    history.forEach((attempt) => {
+      attempt.states.forEach((st, idx) => {
+        if (st === 'exact') solvedSlots.add(idx);
+      });
+    });
+
+    const candidates = [];
+    for (let i = 0; i < difficulty.digits; i++) {
+      if (!solvedSlots.has(i) && revealedHints[i] === undefined) {
+        candidates.push(i);
+      }
+    }
+
+    if (candidates.length === 0) return;
+
+    const chosenSlot = candidates[Math.floor(Math.random() * candidates.length)];
+    if (soundEnabled) playClickSound();
+    setRevealedHints(prev => ({
+      ...prev,
+      [chosenSlot]: secretCode[chosenSlot]
+    }));
+  };
+
   const handleSubmit = useCallback(() => {
     if (gameStatus !== 'playing') return;
     if (currentGuess.length !== difficulty.digits) return;
 
-    const evaluation = evaluateGuess(currentGuess, secretCode);
+    const states = evaluateTiles(currentGuess, secretCode);
+    const exactCount = states.filter(s => s === 'exact').length;
+    const misplacedCount = states.filter(s => s === 'misplaced').length;
+
     const newAttempt = {
       attemptNum: history.length + 1,
       guess: [...currentGuess],
-      ...evaluation
+      states,
+      exact: exactCount,
+      misplaced: misplacedCount
     };
 
     const newHistory = [...history, newAttempt];
     setHistory(newHistory);
     setCurrentGuess([]);
 
-    if (evaluation.exact === 0 && evaluation.misplaced === 0) {
-      setDigitNotes(prev => {
-        const next = [...prev];
-        currentGuess.forEach(d => {
-          const num = parseInt(d, 10);
-          if (!isNaN(num) && next[num] === 'normal') {
-            next[num] = 'eliminated';
-          }
-        });
-        return next;
-      });
-    }
-
-    if (evaluation.exact === difficulty.digits) {
+    if (exactCount === difficulty.digits) {
       setGameStatus('won');
       if (soundEnabled) playHackerSuccessSound();
 
@@ -204,7 +244,7 @@ export const CodeBreakerApp = () => {
     }
 
     if (soundEnabled) {
-      if (evaluation.exact > 0 || evaluation.misplaced > 0) {
+      if (exactCount > 0 || misplacedCount > 0) {
         playClickSound();
       } else {
         playHackerDenySound();
@@ -248,19 +288,6 @@ export const CodeBreakerApp = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [showHelp, gameStatus, soundEnabled, handleInputDigit, handleBackspace, handleClear, handleSubmit, startNewGame]);
 
-  const toggleDigitNote = (num) => {
-    if (soundEnabled) playClickSound();
-    setDigitNotes(prev => {
-      const next = [...prev];
-      const cur = next[num];
-      if (cur === 'normal') next[num] = 'eliminated';
-      else if (cur === 'eliminated') next[num] = 'confirmed';
-      else next[num] = 'normal';
-      return next;
-    });
-  };
-
-  const hasAnyNotes = digitNotes.some(n => n !== 'normal');
   const attemptsLeft = Math.max(0, difficulty.maxAttempts - history.length);
   const activeRowIndex = gameStatus === 'playing' ? history.length : -1;
 
@@ -293,6 +320,17 @@ export const CodeBreakerApp = () => {
           </div>
 
           <div className="cb-toolbar-actions">
+            <button
+              type="button"
+              className="cb-tool-btn"
+              onClick={handleHint}
+              disabled={gameStatus !== 'playing' || hintsLeft <= 0}
+              title={hintsLeft > 0 ? `Buka 1 angka petunjuk (sisa ${hintsLeft})` : 'Petunjuk sudah digunakan'}
+            >
+              <Lightbulb size={14} />
+              <span className="cb-tool-label">Petunjuk ({hintsLeft})</span>
+            </button>
+
             <button
               type="button"
               className="cb-tool-btn"
@@ -340,7 +378,7 @@ export const CodeBreakerApp = () => {
                   <div className="cb-result-text">
                     <div className="cb-result-heading">
                       {gameStatus === 'won'
-                        ? `Kode terpecahkan dalam ${history.length} percobaan`
+                        ? `Berhasil dalam ${history.length} percobaan`
                         : 'Kesempatan habis'}
                     </div>
                     <div className="cb-result-sub">
@@ -369,14 +407,7 @@ export const CodeBreakerApp = () => {
                   ? `Sisa ${attemptsLeft} dari ${difficulty.maxAttempts} percobaan`
                   : `Riwayat (${history.length}/${difficulty.maxAttempts})`}
               </span>
-              <div className="cb-legend">
-                <span className="cb-legend-item" title="Angka benar dan posisi tepat">
-                  <span className="cb-dot is-exact" /> Tepat
-                </span>
-                <span className="cb-legend-item" title="Angka ada di kode, posisi berbeda">
-                  <span className="cb-dot is-misplaced" /> Pindah
-                </span>
-              </div>
+              <span className="cb-unique-note">Angka unik (0-9)</span>
             </div>
 
             <div className="cb-rows">
@@ -400,56 +431,56 @@ export const CodeBreakerApp = () => {
                           : isActiveRow
                             ? currentGuess[colIdx]
                             : undefined;
+                        const tileState = attempt ? attempt.states[colIdx] : null;
                         const isCursor = isActiveRow && colIdx === currentGuess.length;
-                        const isRowWon = attempt && attempt.exact === difficulty.digits;
+                        const hintDigit = isActiveRow && value === undefined ? revealedHints[colIdx] : undefined;
 
                         return (
                           <div
                             key={colIdx}
-                            className={`cb-tile ${value !== undefined ? 'is-filled' : ''} ${isCursor ? 'is-cursor' : ''} ${isRowWon ? 'is-win' : ''}`}
+                            className={[
+                              'cb-tile',
+                              value !== undefined ? 'is-filled' : '',
+                              isCursor ? 'is-cursor' : '',
+                              tileState ? `is-${tileState}` : '',
+                              hintDigit !== undefined ? 'has-hint' : ''
+                            ].filter(Boolean).join(' ')}
+                            title={
+                              tileState === 'exact'
+                                ? 'Angka dan posisi tepat'
+                                : tileState === 'misplaced'
+                                  ? 'Angka ada, posisi berbeda'
+                                  : tileState === 'absent'
+                                    ? 'Angka tidak ada di kode'
+                                    : hintDigit !== undefined
+                                      ? `Petunjuk: posisi ini angka ${hintDigit}`
+                                      : undefined
+                            }
                           >
-                            {value !== undefined ? value : ''}
+                            {value !== undefined ? value : hintDigit !== undefined ? (
+                              <span className="cb-hint-ghost">{hintDigit}</span>
+                            ) : ''}
                           </div>
                         );
                       })}
                     </div>
 
-                    <div className="cb-feedback">
+                    <div className="cb-row-meta">
                       {attempt ? (
-                        <>
-                          <div className="cb-pegs" aria-hidden="true">
-                            {Array.from({ length: attempt.exact }).map((__, i) => (
-                              <span key={`e-${i}`} className="cb-dot is-exact" />
-                            ))}
-                            {Array.from({ length: attempt.misplaced }).map((__, i) => (
-                              <span key={`m-${i}`} className="cb-dot is-misplaced" />
-                            ))}
-                            {Array.from({ length: attempt.wrong }).map((__, i) => (
-                              <span key={`w-${i}`} className="cb-dot is-empty" />
-                            ))}
-                          </div>
-                          <div className="cb-feedback-text">
-                            {attempt.exact === 0 && attempt.misplaced === 0 ? (
-                              <span className="cb-fb-none">0 cocok</span>
-                            ) : (
-                              <>
-                                {attempt.exact > 0 && (
-                                  <span className="cb-fb-exact">{attempt.exact} tepat</span>
-                                )}
-                                {attempt.misplaced > 0 && (
-                                  <span className="cb-fb-misplaced">{attempt.misplaced} pindah</span>
-                                )}
-                              </>
-                            )}
-                          </div>
-                        </>
+                        attempt.exact === difficulty.digits ? (
+                          <span className="cb-meta-win">Benar</span>
+                        ) : (
+                          <span className="cb-meta-summary">
+                            {attempt.exact > 0 && <span className="cb-fb-exact">{attempt.exact} tepat</span>}
+                            {attempt.misplaced > 0 && <span className="cb-fb-misplaced">{attempt.misplaced} pindah</span>}
+                            {attempt.exact === 0 && attempt.misplaced === 0 && <span className="cb-fb-none">0 cocok</span>}
+                          </span>
+                        )
                       ) : isActiveRow ? (
                         <span className="cb-active-hint">
                           {currentGuess.length}/{difficulty.digits}
                         </span>
-                      ) : (
-                        <span className="cb-future-dash" aria-hidden="true">-</span>
-                      )}
+                      ) : null}
                     </div>
                   </div>
                 );
@@ -458,16 +489,16 @@ export const CodeBreakerApp = () => {
           </section>
 
           {/* Controls Column */}
-          <aside className="cb-controls-section" aria-label="Tombol angka dan catatan">
+          <aside className="cb-controls-section" aria-label="Tombol angka dan keterangan">
             <div className="cb-card cb-keypad-card">
               <div className="cb-numpad">
                 {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((num) => {
-                  const note = digitNotes[parseInt(num, 10)];
+                  const st = keyStates[num] || 'unused';
                   return (
                     <button
                       key={num}
                       type="button"
-                      className={`cb-key ${note === 'eliminated' ? 'is-eliminated' : ''} ${note === 'confirmed' ? 'is-confirmed' : ''}`}
+                      className={`cb-key is-${st}`}
                       onClick={() => handleInputDigit(num)}
                       disabled={gameStatus !== 'playing' || currentGuess.length >= difficulty.digits}
                     >
@@ -488,7 +519,7 @@ export const CodeBreakerApp = () => {
 
                 <button
                   type="button"
-                  className={`cb-key ${digitNotes[0] === 'eliminated' ? 'is-eliminated' : ''} ${digitNotes[0] === 'confirmed' ? 'is-confirmed' : ''}`}
+                  className={`cb-key is-${keyStates['0'] || 'unused'}`}
                   onClick={() => handleInputDigit('0')}
                   disabled={gameStatus !== 'playing' || currentGuess.length >= difficulty.digits}
                 >
@@ -518,38 +549,20 @@ export const CodeBreakerApp = () => {
               </button>
             </div>
 
-            <div className="cb-card cb-notes-card">
-              <div className="cb-notes-header">
-                <span className="cb-section-label">Catatan Angka</span>
-                {hasAnyNotes ? (
-                  <button
-                    type="button"
-                    className="cb-link-btn"
-                    onClick={() => { if (soundEnabled) playClickSound(); setDigitNotes(Array(10).fill('normal')); }}
-                  >
-                    Reset
-                  </button>
-                ) : (
-                  <span className="cb-notes-hint">Klik untuk coret / tandai</span>
-                )}
-              </div>
-
-              <div className="cb-notes-grid">
-                {['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].map((digit) => {
-                  const idx = parseInt(digit, 10);
-                  const note = digitNotes[idx];
-                  return (
-                    <button
-                      key={digit}
-                      type="button"
-                      className={`cb-note-chip is-${note}`}
-                      onClick={() => toggleDigitNote(idx)}
-                      title={`Angka ${digit}: ${note === 'eliminated' ? 'Dicoret' : note === 'confirmed' ? 'Ditandai ada' : 'Netral'}`}
-                    >
-                      {digit}
-                    </button>
-                  );
-                })}
+            <div className="cb-card cb-legend-card">
+              <div className="cb-legend-list">
+                <div className="cb-legend-row">
+                  <span className="cb-swatch is-exact">7</span>
+                  <span>Angka dan posisi tepat</span>
+                </div>
+                <div className="cb-legend-row">
+                  <span className="cb-swatch is-misplaced">4</span>
+                  <span>Angka ada, posisi berbeda</span>
+                </div>
+                <div className="cb-legend-row">
+                  <span className="cb-swatch is-absent">2</span>
+                  <span>Angka tidak ada di kode</span>
+                </div>
               </div>
             </div>
           </aside>
@@ -580,37 +593,37 @@ export const CodeBreakerApp = () => {
 
             <div className="cb-dialog-body">
               <p>
-                Tebak kombinasi {difficulty.digits} angka unik (0 sampai 9, tanpa angka yang sama) dalam {difficulty.maxAttempts} kali percobaan.
+                Tebak kombinasi {difficulty.digits} angka unik (0 sampai 9, tanpa pengulangan) dalam {difficulty.maxAttempts} kali percobaan. Setiap kotak akan langsung berubah warna setelah diperiksa.
               </p>
 
               <div className="cb-rules-list">
                 <div className="cb-rule-item">
-                  <span className="cb-dot is-exact cb-dot-lg" />
+                  <span className="cb-swatch is-exact">7</span>
                   <div>
-                    <strong>Tepat</strong>
-                    <p>Angka ada di kode rahasia dan posisinya sudah benar.</p>
+                    <strong>Hijau (Tepat)</strong>
+                    <p>Angka benar dan sudah berada di posisi yang tepat.</p>
                   </div>
                 </div>
 
                 <div className="cb-rule-item">
-                  <span className="cb-dot is-misplaced cb-dot-lg" />
+                  <span className="cb-swatch is-misplaced">4</span>
                   <div>
-                    <strong>Pindah</strong>
-                    <p>Angka ada di kode rahasia, tetapi berada di posisi lain.</p>
+                    <strong>Kuning (Pindah)</strong>
+                    <p>Angka termasuk kode rahasia, tetapi letaknya di kotak lain.</p>
                   </div>
                 </div>
 
                 <div className="cb-rule-item">
-                  <span className="cb-dot is-empty cb-dot-lg" />
+                  <span className="cb-swatch is-absent">2</span>
                   <div>
-                    <strong>Tidak cocok</strong>
-                    <p>Angka tidak terdapat dalam kode rahasia.</p>
+                    <strong>Abu-abu (Tidak ada)</strong>
+                    <p>Angka tersebut tidak ada di dalam kode rahasia.</p>
                   </div>
                 </div>
               </div>
 
               <p className="cb-dialog-tip">
-                Gunakan keyboard (0-9, Backspace, Enter) untuk input cepat, atau klik angka pada Catatan Angka untuk mencoret dan menandai kandidat digit.
+                Warna tombol keypad diperbarui otomatis dari hasil tebakan. Jika buntu, gunakan tombol Petunjuk untuk membocorkan 1 posisi angka.
               </p>
             </div>
 

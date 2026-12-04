@@ -1365,6 +1365,13 @@ export const DESKTOP_ITEMS = [
     icon: "vscode"
   },
   {
+    id: "ms_store",
+    name: "Microsoft Store",
+    type: "app",
+    app: "ms-store",
+    icon: "store"
+  },
+  {
     id: "curriculum_vitae",
     name: "Curriculum Vitae.pdf",
     type: "file",

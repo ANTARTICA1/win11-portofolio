@@ -22,11 +22,11 @@ export const LanguageProvider = ({ children }) => {
   const showLangToast = useCallback((nextLang) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     setToast({
-      code: nextLang === 'en' ? 'ENG' : 'IND',
-      title: nextLang === 'en' ? 'System Language' : 'Bahasa Sistem',
+      source: nextLang === 'en' ? 'Settings' : 'Pengaturan',
+      title: nextLang === 'en' ? 'English' : 'Bahasa Indonesia',
       body: nextLang === 'en'
-        ? 'Switched to English (EN)'
-        : 'Diubah ke Bahasa Indonesia (ID)'
+        ? 'Display language updated.'
+        : 'Bahasa tampilan diperbarui.'
     });
     toastTimerRef.current = setTimeout(() => {
       setToast(null);
@@ -72,55 +72,51 @@ export const LanguageProvider = ({ children }) => {
         <div
           role="status"
           aria-live="polite"
-          onClick={() => setToast(null)}
+          className="anim-flyout"
           style={{
             position: 'fixed',
             right: '16px',
-            bottom: '60px',
+            bottom: 'calc(var(--taskbar-height, 48px) + 12px)',
             zIndex: 100020,
-            minWidth: '250px',
-            maxWidth: '320px',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '12px',
-            padding: '11px 14px',
+            width: '276px',
+            maxWidth: 'calc(100vw - 32px)',
+            padding: '12px 14px 13px',
             borderRadius: '8px',
-            backgroundColor: 'rgba(30, 32, 40, 0.96)',
-            border: '1px solid rgba(255, 255, 255, 0.14)',
-            borderLeft: '3px solid var(--accent-color, #0078d4)',
-            boxShadow: '0 12px 30px rgba(0, 0, 0, 0.48)',
-            backdropFilter: 'blur(16px)',
+            backgroundColor: 'rgba(36, 36, 38, 0.95)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            boxShadow: '0 10px 28px rgba(0, 0, 0, 0.5)',
+            backdropFilter: 'blur(24px)',
+            WebkitBackdropFilter: 'blur(24px)',
             color: '#f8fafc',
-            fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif",
-            cursor: 'pointer'
+            fontFamily: "'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif"
           }}
         >
-          <div
-            style={{
-              minWidth: '36px',
-              height: '28px',
-              borderRadius: '5px',
-              backgroundColor: 'rgba(0, 120, 212, 0.22)',
-              border: '1px solid rgba(56, 189, 248, 0.35)',
-              color: '#7dd3fc',
-              fontSize: '11px',
-              fontWeight: 700,
-              letterSpacing: '0.5px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0
-            }}
-          >
-            {toast.code}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+            <span style={{ fontSize: '11px', color: '#9ca3af', fontWeight: 500 }}>
+              {toast.source}
+            </span>
+            <button
+              type="button"
+              onClick={() => setToast(null)}
+              aria-label="Close notification"
+              style={{
+                border: 'none',
+                background: 'transparent',
+                color: '#9ca3af',
+                fontSize: '13px',
+                lineHeight: 1,
+                padding: '0 2px',
+                cursor: 'pointer'
+              }}
+            >
+              x
+            </button>
           </div>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: '12.5px', fontWeight: 600, color: '#ffffff', lineHeight: 1.25 }}>
-              {toast.title}
-            </div>
-            <div style={{ fontSize: '11.5px', color: '#cbd5e1', marginTop: '2px', lineHeight: 1.3 }}>
-              {toast.body}
-            </div>
+          <div style={{ fontSize: '13px', fontWeight: 600, color: '#ffffff', lineHeight: 1.3 }}>
+            {toast.title}
+          </div>
+          <div style={{ fontSize: '12px', color: '#cbd5e1', marginTop: '2px', lineHeight: 1.35 }}>
+            {toast.body}
           </div>
         </div>
       )}

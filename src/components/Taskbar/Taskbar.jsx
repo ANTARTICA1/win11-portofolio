@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Wifi, Volume2, Battery, ChevronUp, Sun, CloudSun,
+  Wifi, Volume2, Battery, ChevronUp, Sun, CloudSun, Cloud, CloudRain, CloudLightning,
   LayoutGrid, Sliders, Monitor, MapPin, Wind, Droplets, Thermometer
 } from 'lucide-react';
 import { WinIcon } from '../Common/WinIcon';
@@ -11,6 +11,32 @@ import { SystemTrayFlyout } from './SystemTrayFlyout';
 import { playClickSound } from '../../utils/sound';
 import { useLanguage } from '../../context/LanguageContext';
 import './Taskbar.css';
+
+const WEATHER_CACHE_KEY = 'ak_denpasar_weather_v1';
+
+const DEFAULT_WEATHER = {
+  temp: 29,
+  feelsLike: 32,
+  humidity: 74,
+  wind: 14,
+  code: 2,
+  todayMin: 25,
+  todayMax: 31,
+  daily: [
+    { date: null, min: 25, max: 31, code: 2 },
+    { date: null, min: 25, max: 32, code: 1 },
+    { date: null, min: 24, max: 30, code: 61 }
+  ]
+};
+
+function decodeWeather(code) {
+  if (code === 0) return { id: 'Cerah', en: 'Clear Sky', icon: Sun, color: '#f59e0b' };
+  if (code <= 2) return { id: 'Cerah Berawan', en: 'Partly Cloudy', icon: CloudSun, color: '#f59e0b' };
+  if (code === 3 || code === 45 || code === 48) return { id: 'Berawan', en: 'Cloudy', icon: Cloud, color: '#94a3b8' };
+  if (code >= 95) return { id: 'Badai Petir', en: 'Thunderstorm', icon: CloudLightning, color: '#a855f7' };
+  if (code >= 51) return { id: 'Hujan', en: 'Rain', icon: CloudRain, color: '#38bdf8' };
+  return { id: 'Cerah Berawan', en: 'Partly Cloudy', icon: CloudSun, color: '#f59e0b' };
+}
 
 export const Taskbar = ({
   openWindows,
@@ -41,10 +67,101 @@ export const Taskbar = ({
 
   const [timeStr, setTimeStr] = useState('');
   const [dateStr, setDateStr] = useState('');
+  const [baliTimeStr, setBaliTimeStr] = useState('');
+  const [tempUnit, setTempUnit] = useState('C'); // 'C' | 'F'
+  const [weather, setWeather] = useState(() => {
+    try {
+      const raw = sessionStorage.getItem(WEATHER_CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.data && Date.now() - parsed.ts < 15 * 60 * 1000) {
+          return parsed.data;
+        }
+      }
+    } catch {}
+    return DEFAULT_WEATHER;
+  });
   const [trayToast, setTrayToast] = useState(null);
   const toastTimeoutRef = useRef(null);
   const weatherRef = useRef(null);
   const startClicksRef = useRef([]);
+
+  useEffect(() => {
+    const updateBaliClock = () => {
+      try {
+        const fmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Makassar',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        });
+        setBaliTimeStr(`${fmt.format(new Date())} WITA`);
+      } catch {
+        setBaliTimeStr('WITA');
+      }
+    };
+    updateBaliClock();
+    const id = setInterval(updateBaliClock, 30000);
+    return () => clearInterval(id);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    try {
+      const raw = sessionStorage.getItem(WEATHER_CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.data && Date.now() - parsed.ts < 15 * 60 * 1000) {
+          return;
+        }
+      }
+    } catch {}
+
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=-8.65&longitude=115.22&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Asia%2FMakassar&forecast_days=4';
+    fetch(url)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (cancelled || !json?.current) return;
+        const next = {
+          temp: Math.round(json.current.temperature_2m),
+          feelsLike: Math.round(json.current.apparent_temperature),
+          humidity: Math.round(json.current.relative_humidity_2m),
+          wind: Math.round(json.current.wind_speed_10m),
+          code: json.current.weather_code,
+          todayMin: json.daily?.temperature_2m_min?.[0] != null ? Math.round(json.daily.temperature_2m_min[0]) : 25,
+          todayMax: json.daily?.temperature_2m_max?.[0] != null ? Math.round(json.daily.temperature_2m_max[0]) : 31,
+          daily: [1, 2, 3].map((idx) => ({
+            date: json.daily?.time?.[idx] || null,
+            min: json.daily?.temperature_2m_min?.[idx] != null ? Math.round(json.daily.temperature_2m_min[idx]) : 25,
+            max: json.daily?.temperature_2m_max?.[idx] != null ? Math.round(json.daily.temperature_2m_max[idx]) : 31,
+            code: json.daily?.weather_code?.[idx] ?? 2
+          }))
+        };
+        setWeather(next);
+        try {
+          sessionStorage.setItem(WEATHER_CACHE_KEY, JSON.stringify({ ts: Date.now(), data: next }));
+        } catch {}
+      })
+      .catch(() => {});
+
+    return () => { cancelled = true; };
+  }, []);
+
+  const fmtTemp = (c) => (tempUnit === 'F' ? `${Math.round((c * 9) / 5 + 32)}°F` : `${c}°C`);
+  const weatherMeta = decodeWeather(weather.code);
+  const WeatherMainIcon = weatherMeta.icon;
+
+  const formatDayLabel = (isoDate, fallbackIdx) => {
+    if (isoDate) {
+      try {
+        const d = new Date(`${isoDate}T00:00:00`);
+        return new Intl.DateTimeFormat(lang === 'en' ? 'en-US' : 'id-ID', { weekday: 'short' }).format(d);
+      } catch {}
+    }
+    const fbId = ['Besok', 'Lusa', '+3 Hari'];
+    const fbEn = ['Tomorrow', '+2 Days', '+3 Days'];
+    return lang === 'en' ? fbEn[fallbackIdx] : fbId[fallbackIdx];
+  };
 
   const showTrayToast = (icon, title, message) => {
     playClickSound();
@@ -178,10 +295,12 @@ export const Taskbar = ({
             onClick={handleToggleWeather}
             title={t('Klik untuk melihat detail cuaca Denpasar, Bali', 'Click to view weather details for Denpasar, Bali')}
           >
-            <CloudSun size={20} color="#f59e0b" />
+            <WeatherMainIcon size={20} color={weatherMeta.color} />
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
-              <span className="weather-temp">29°C</span>
-              <span className="weather-condition">{t('Denpasar • Cerah Berawan', 'Denpasar • Partly Cloudy')}</span>
+              <span className="weather-temp">{fmtTemp(weather.temp)}</span>
+              <span className="weather-condition">
+                Denpasar • {lang === 'en' ? weatherMeta.en : weatherMeta.id}
+              </span>
             </div>
           </div>
         </div>
@@ -323,39 +442,103 @@ export const Taskbar = ({
           onClick={(e) => e.stopPropagation()}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: '#94a3b8' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
               <MapPin size={14} color="#38bdf8" />
               <span style={{ fontWeight: 600, color: '#f8fafc' }}>Denpasar, Bali</span>
+              {baliTimeStr && (
+                <span style={{ fontSize: '11.5px', color: '#94a3b8' }}>· {baliTimeStr}</span>
+              )}
             </div>
-            <span style={{ fontSize: '11px', backgroundColor: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', padding: '2px 8px', borderRadius: '12px', fontWeight: 600 }}>
-              Live Report
-            </span>
+            <button
+              type="button"
+              onClick={() => {
+                playClickSound();
+                setTempUnit((prev) => (prev === 'C' ? 'F' : 'C'));
+              }}
+              title={t('Ubah satuan suhu', 'Toggle temperature unit')}
+              style={{
+                border: '1px solid rgba(255, 255, 255, 0.14)',
+                background: 'rgba(255, 255, 255, 0.06)',
+                color: '#e2e8f0',
+                fontSize: '11px',
+                fontWeight: 600,
+                padding: '2px 7px',
+                borderRadius: '5px',
+                cursor: 'pointer'
+              }}
+            >
+              °{tempUnit}
+            </button>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', padding: '10px 14px', backgroundColor: 'rgba(255, 255, 255, 0.05)', borderRadius: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingBottom: '14px', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
             <div>
-              <div style={{ fontSize: '32px', fontWeight: 700, lineHeight: 1 }}>29°C</div>
-              <div style={{ fontSize: '12px', color: '#cbd5e1', marginTop: '4px' }}>Sebagian Berawan</div>
-              <div style={{ fontSize: '11px', color: '#94a3b8' }}>Terasa seperti 32°C</div>
+              <div style={{ fontSize: '34px', fontWeight: 700, lineHeight: 1 }}>{fmtTemp(weather.temp)}</div>
+              <div style={{ fontSize: '12.5px', color: '#e2e8f0', marginTop: '5px' }}>
+                {lang === 'en' ? weatherMeta.en : weatherMeta.id}
+              </div>
+              <div style={{ fontSize: '11.5px', color: '#94a3b8', marginTop: '2px' }}>
+                {t('Terasa seperti', 'Feels like')} {fmtTemp(weather.feelsLike)}
+              </div>
             </div>
-            <CloudSun size={48} color="#f59e0b" />
+            <WeatherMainIcon size={46} color={weatherMeta.color} />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', textAlign: 'center', fontSize: '11px' }}>
-            <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.04)', padding: '8px', borderRadius: '8px' }}>
-              <Droplets size={14} color="#38bdf8" style={{ margin: '0 auto 4px' }} />
-              <div style={{ color: '#94a3b8' }}>Kelembapan</div>
-              <div style={{ fontWeight: 600, marginTop: '2px' }}>74%</div>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px', padding: '12px 0', borderBottom: '1px solid rgba(255, 255, 255, 0.08)', fontSize: '11.5px' }}>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#94a3b8' }}>
+                <Droplets size={12} color="#38bdf8" />
+                <span>{t('Kelembapan', 'Humidity')}</span>
+              </div>
+              <div style={{ fontWeight: 600, marginTop: '3px', color: '#f8fafc' }}>{weather.humidity}%</div>
             </div>
-            <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.04)', padding: '8px', borderRadius: '8px' }}>
-              <Wind size={14} color="#22c55e" style={{ margin: '0 auto 4px' }} />
-              <div style={{ color: '#94a3b8' }}>Angin</div>
-              <div style={{ fontWeight: 600, marginTop: '2px' }}>14 km/j</div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#94a3b8' }}>
+                <Wind size={12} color="#22c55e" />
+                <span>{t('Angin', 'Wind')}</span>
+              </div>
+              <div style={{ fontWeight: 600, marginTop: '3px', color: '#f8fafc' }}>{weather.wind} km/h</div>
             </div>
-            <div style={{ backgroundColor: 'rgba(255, 255, 255, 0.04)', padding: '8px', borderRadius: '8px' }}>
-              <Thermometer size={14} color="#f43f5e" style={{ margin: '0 auto 4px' }} />
-              <div style={{ color: '#94a3b8' }}>Indeks UV</div>
-              <div style={{ fontWeight: 600, marginTop: '2px' }}>Sedang (5)</div>
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: '#94a3b8' }}>
+                <Thermometer size={12} color="#f59e0b" />
+                <span>{t('Hari ini', 'Today')}</span>
+              </div>
+              <div style={{ fontWeight: 600, marginTop: '3px', color: '#f8fafc' }}>
+                {fmtTemp(weather.todayMin)} / {fmtTemp(weather.todayMax)}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ paddingTop: '12px' }}>
+            <div style={{ fontSize: '11px', fontWeight: 600, color: '#94a3b8', marginBottom: '8px', letterSpacing: '0.3px' }}>
+              {t('PRAKIRAAN 3 HARI', '3-DAY FORECAST')}
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              {weather.daily.map((day, idx) => {
+                const meta = decodeWeather(day.code);
+                const DayIcon = meta.icon;
+                return (
+                  <div
+                    key={idx}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      fontSize: '12px'
+                    }}
+                  >
+                    <span style={{ color: '#cbd5e1', width: '64px' }}>{formatDayLabel(day.date, idx)}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#94a3b8', flex: 1 }}>
+                      <DayIcon size={14} color={meta.color} />
+                      <span>{lang === 'en' ? meta.en : meta.id}</span>
+                    </div>
+                    <span style={{ fontWeight: 600, color: '#f8fafc' }}>
+                      {fmtTemp(day.min)} / {fmtTemp(day.max)}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

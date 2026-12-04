@@ -343,7 +343,7 @@ const PROJECT_ID_MAP = {
 
 export const RecruiterHubApp = ({ onOpenApp }) => {
   const { lang, toggleLang, t } = useLanguage();
-  const [viewMode, setViewMode] = useState('brief'); // 'brief' | 'cv'
+  const [viewMode, setViewMode] = useState('cv'); // 'cv' (primary) | 'brief' (secondary)
   const [stackFilter, setStackFilter] = useState('all');
   const [zoom, setZoom] = useState(100);
   const [copied, setCopied] = useState(false);
@@ -355,16 +355,17 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
 
   // Sesuaikan zoom awal dengan lebar jendela supaya CV langsung terlihat utuh
   useEffect(() => {
+    if (viewMode !== 'cv') return;
     const handleFit = () => {
       const el = viewportRef.current;
-      if (!el) return;
+      if (!el || el.clientWidth === 0) return;
       const fit = Math.floor(((el.clientWidth - 40) / PAGE_W) * 20) * 5;
       setZoom(Math.max(40, Math.min(100, fit)));
     };
     handleFit();
     window.addEventListener('resize', handleFit);
     return () => window.removeEventListener('resize', handleFit);
-  }, []);
+  }, [viewMode]);
 
   const handleZoomIn = () => {
     playClickSound();
@@ -477,22 +478,6 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
           }}>
             <button
               type="button"
-              onClick={() => { playClickSound(); setViewMode('brief'); }}
-              style={{
-                border: 'none',
-                borderRadius: '4px',
-                padding: '4px 10px',
-                fontSize: '12px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                backgroundColor: viewMode === 'brief' ? '#0078d4' : 'transparent',
-                color: viewMode === 'brief' ? '#ffffff' : '#cbd5e1'
-              }}
-            >
-              {t('Ringkasan Cepat', 'Quick Brief')}
-            </button>
-            <button
-              type="button"
               onClick={() => { playClickSound(); setViewMode('cv'); }}
               style={{
                 border: 'none',
@@ -506,6 +491,22 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
               }}
             >
               {t('Dokumen CV (A4)', 'CV Document (A4)')}
+            </button>
+            <button
+              type="button"
+              onClick={() => { playClickSound(); setViewMode('brief'); }}
+              style={{
+                border: 'none',
+                borderRadius: '4px',
+                padding: '4px 10px',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                backgroundColor: viewMode === 'brief' ? '#0078d4' : 'transparent',
+                color: viewMode === 'brief' ? '#ffffff' : '#cbd5e1'
+              }}
+            >
+              {t('Indeks Proyek', 'Project Index')}
             </button>
           </div>
 
@@ -661,36 +662,30 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
         </div>
       </div>
 
-      {/* ---------------- Konten: Quick Brief atau Dokumen A4 ---------------- */}
+      {/* ---------------- Konten Sekunder: Indeks Proyek Flat ---------------- */}
       {viewMode === 'brief' && (
-        <div style={{ flex: 1, overflowY: 'auto', padding: '20px', backgroundColor: '#1c1c1c', color: '#f3f4f6' }}>
-          <div style={{ maxWidth: '820px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
-            {/* Executive Profile Card */}
+        <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px', backgroundColor: '#1a1b24', color: '#f3f4f6' }}>
+          <div style={{ maxWidth: '860px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+            {/* Header Profil Flat */}
             <div style={{
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
               gap: '16px',
               flexWrap: 'wrap',
-              padding: '18px',
-              borderRadius: '10px',
-              backgroundColor: '#252527',
-              border: '1px solid rgba(255, 255, 255, 0.085)'
+              paddingBottom: '18px',
+              borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
             }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: '220px', flex: 1 }}>
                 <img
                   src={CV.photo}
                   alt={CV.fullName}
-                  style={{ width: '58px', height: '58px', borderRadius: '50%', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.16)', flexShrink: 0 }}
+                  style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
                 />
                 <div>
-                  <div style={{ fontSize: '16px', fontWeight: 700, color: '#ffffff' }}>{CV.fullName}</div>
-                  <div style={{ fontSize: '12.5px', color: '#9ca3af', marginTop: '2px' }}>{CV.role}</div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '6px', fontSize: '11.5px' }}>
-                    <span style={{ padding: '2px 8px', borderRadius: '4px', backgroundColor: 'rgba(22, 163, 74, 0.16)', color: '#4ade80', fontWeight: 600 }}>
-                      {t('Tersedia: Full-Time / Remote / Freelance', 'Available: Full-Time / Remote / Freelance')}
-                    </span>
-                    <span style={{ color: '#9ca3af' }}>Denpasar, Bali (WITA / UTC+8)</span>
+                  <div style={{ fontSize: '16px', fontWeight: 600, color: '#ffffff' }}>{CV.fullName}</div>
+                  <div style={{ fontSize: '12.5px', color: '#9ca3af', marginTop: '2px' }}>
+                    {CV.role} · Denpasar, Bali (WITA)
                   </div>
                 </div>
               </div>
@@ -702,13 +697,13 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
                     onClick={() => { playClickSound(); onOpenApp('vscode'); }}
                     style={{
                       display: 'inline-flex', alignItems: 'center', gap: '6px',
-                      height: '32px', padding: '0 12px', borderRadius: '6px',
-                      border: '1px solid rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.05)',
-                      color: '#f3f4f6', fontSize: '12px', fontWeight: 500, cursor: 'pointer'
+                      height: '30px', padding: '0 10px', borderRadius: '4px',
+                      border: '1px solid rgba(255,255,255,0.14)', backgroundColor: 'transparent',
+                      color: '#e5e7eb', fontSize: '12px', fontWeight: 500, cursor: 'pointer'
                     }}
                   >
-                    <Code size={14} />
-                    <span>{t('Inspeksi Kode (VS Code)', 'Inspect Code (VS Code)')}</span>
+                    <Code size={13} />
+                    <span>{t('Lihat Kode (VS Code)', 'Inspect Code (VS Code)')}</span>
                   </button>
                 )}
                 <button
@@ -716,31 +711,39 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
                   onClick={() => { playClickSound(); setViewMode('cv'); }}
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: '6px',
-                    height: '32px', padding: '0 12px', borderRadius: '6px',
+                    height: '30px', padding: '0 12px', borderRadius: '4px',
                     border: 'none', backgroundColor: '#0078d4',
                     color: '#ffffff', fontSize: '12px', fontWeight: 600, cursor: 'pointer'
                   }}
                 >
-                  <FileText size={14} />
-                  <span>{t('Buka CV A4 Lengkap', 'Open Full A4 CV')}</span>
+                  <FileText size={13} />
+                  <span>{t('Kembali ke CV A4', 'Back to A4 CV')}</span>
                 </button>
               </div>
             </div>
 
-            {/* Summary Paragraph */}
-            <div style={{ padding: '14px 16px', borderRadius: '8px', backgroundColor: '#252527', border: '1px solid rgba(255,255,255,0.085)', fontSize: '13px', lineHeight: 1.65, color: '#d1d5db' }}>
+            {/* Ringkasan Singkat Flat */}
+            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.65, color: '#cbd5e1' }}>
               {lang === 'id'
                 ? 'Mahasiswa Teknologi Informasi (ITB STIKOM Bali) yang berfokus pada pengembangan Web Full-Stack & Mobile (Flutter, React, Laravel, FastAPI) serta dasar Cybersecurity. Berpengalaman membangun aplikasi komersial, integrasi AI (Gemini API), dan sistem real-time yang rapi, ringan, dan responsif.'
                 : CV.about}
-            </div>
+            </p>
 
-            {/* Interactive Tech Stack Filter */}
+            {/* Filter & Daftar Proyek Flat (Tanpa Bento Grid) */}
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
-                <h3 style={{ margin: 0, fontSize: '13.5px', fontWeight: 600, color: '#f3f4f6' }}>
-                  {t(`Filter Proyek per Tech Stack (${filteredProjects.length})`, `Filter Projects by Tech Stack (${filteredProjects.length})`)}
-                </h3>
-                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+              <div style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: '10px',
+                paddingBottom: '10px',
+                borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
+              }}>
+                <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#e2e8f0' }}>
+                  {t(`Daftar Proyek (${filteredProjects.length})`, `Projects (${filteredProjects.length})`)}
+                </span>
+                <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
                   {STACK_FILTERS.map((f) => {
                     const active = stackFilter === f.id;
                     return (
@@ -749,14 +752,15 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
                         type="button"
                         onClick={() => { playClickSound(); setStackFilter(f.id); }}
                         style={{
-                          height: '28px',
-                          padding: '0 10px',
-                          borderRadius: '5px',
-                          border: active ? '1px solid #0078d4' : '1px solid rgba(255,255,255,0.12)',
-                          backgroundColor: active ? 'rgba(0, 120, 212, 0.2)' : '#252527',
+                          height: '26px',
+                          padding: '0 9px',
+                          borderRadius: '4px',
+                          border: 'none',
+                          borderBottom: active ? '2px solid #0078d4' : '2px solid transparent',
+                          backgroundColor: active ? 'rgba(0, 120, 212, 0.14)' : 'transparent',
                           color: active ? '#ffffff' : '#9ca3af',
                           fontSize: '11.5px',
-                          fontWeight: active ? 600 : 500,
+                          fontWeight: active ? 600 : 400,
                           cursor: 'pointer'
                         }}
                       >
@@ -767,50 +771,59 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '10px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
                 {filteredProjects.map((project) => {
                   const projKey = PROJECT_ID_MAP[project.name];
                   return (
                     <div
                       key={project.name}
                       style={{
-                        padding: '14px',
-                        borderRadius: '8px',
-                        backgroundColor: '#252527',
-                        border: '1px solid rgba(255,255,255,0.085)',
                         display: 'flex',
-                        flexDirection: 'column',
-                        gap: '6px'
+                        alignItems: 'flex-start',
+                        justifyContent: 'space-between',
+                        gap: '16px',
+                        padding: '14px 4px',
+                        borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
                       }}
                     >
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                        <strong style={{ fontSize: '13.5px', color: '#ffffff' }}>{project.name}</strong>
-                        <a
-                          href={project.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{ fontSize: '11px', color: '#60a5fa', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
-                        >
-                          <span>GitHub</span>
-                          <ExternalLink size={11} />
-                        </a>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
+                          <strong style={{ fontSize: '13.5px', color: '#ffffff', fontWeight: 600 }}>{project.name}</strong>
+                          <span style={{ fontSize: '12px', color: '#7dd3fc' }}>{project.tagline}</span>
+                        </div>
+                        <div style={{ fontSize: '12.5px', color: '#9ca3af', lineHeight: 1.5, marginTop: '4px' }}>
+                          {project.desc}
+                        </div>
+                        <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '6px' }}>
+                          {project.stack}
+                        </div>
                       </div>
-                      <div style={{ fontSize: '11.5px', color: '#93c5fd', fontWeight: 500 }}>{project.tagline}</div>
-                      <div style={{ fontSize: '12px', color: '#9ca3af', lineHeight: 1.5, flex: 1 }}>{project.desc}</div>
-                      <div style={{ fontSize: '11px', color: '#6b7280', paddingTop: '6px', borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{project.stack}</span>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0, paddingTop: '2px' }}>
                         {onOpenApp && projKey && (
                           <button
                             type="button"
                             onClick={() => { playClickSound(); onOpenApp('chrome', { projectId: projKey }); }}
                             style={{
-                              border: 'none', background: 'transparent', color: '#38bdf8',
-                              fontSize: '11px', fontWeight: 600, cursor: 'pointer', flexShrink: 0, padding: 0
+                              border: 'none', background: 'transparent', color: '#e2e8f0',
+                              fontSize: '12px', fontWeight: 500, cursor: 'pointer', padding: 0
                             }}
                           >
                             {t('Detail', 'View')}
                           </button>
                         )}
+                        <a
+                          href={project.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{
+                            fontSize: '12px', color: '#60a5fa', textDecoration: 'none',
+                            display: 'inline-flex', alignItems: 'center', gap: '4px'
+                          }}
+                        >
+                          <span>GitHub</span>
+                          <ExternalLink size={11} />
+                        </a>
                       </div>
                     </div>
                   );

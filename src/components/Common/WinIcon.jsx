@@ -27,8 +27,6 @@ const ICON_MAP = {
   'powershell': '/icons/terminal.png',
   'code': '/icons/code.png',
   'vscode': '/icons/code.png',
-  'devtoys': '/icons/devtoys.svg',
-  'devtools': '/icons/devtoys.svg',
   'photos': '/icons/photos.png',
   'image': '/icons/photos.png',
   'snip': '/icons/snip.png',

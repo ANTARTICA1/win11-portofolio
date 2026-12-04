@@ -42,7 +42,6 @@ export const StartMenu = ({ isOpen, onClose, onLaunchApp, onOpenFile, onRestart,
     { id: 'recruiter', name: 'Curriculum Vitae', icon: 'recruiter' },
     { id: 'mail', name: 'Mail', icon: 'mail' },
     { id: 'vscode', name: 'VS Code', icon: 'vscode' },
-    { id: 'devtoys', name: 'DevToys', icon: 'devtoys' },
     { id: 'whatsapp', name: 'WhatsApp', icon: 'whatsapp' },
     { id: 'settings', name: 'Settings', icon: 'settings' },
 

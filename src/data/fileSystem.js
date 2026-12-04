@@ -1365,13 +1365,6 @@ export const DESKTOP_ITEMS = [
     icon: "vscode"
   },
   {
-    id: "devtoys",
-    name: "DevToys",
-    type: "app",
-    app: "devtoys",
-    icon: "devtoys"
-  },
-  {
     id: "curriculum_vitae",
     name: "Curriculum Vitae.pdf",
     type: "file",

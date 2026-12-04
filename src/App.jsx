@@ -40,7 +40,6 @@ const ChessApp = lazy(() => import('./components/Apps/ChessApp').then(m => ({ de
 const CodeBreakerApp = lazy(() => import('./components/Apps/CodeBreakerApp').then(m => ({ default: m.CodeBreakerApp })));
 const MailApp = lazy(() => import('./components/Apps/MailApp').then(m => ({ default: m.MailApp })));
 const VSCodeApp = lazy(() => import('./components/Apps/VSCodeApp').then(m => ({ default: m.VSCodeApp })));
-const DevToysApp = lazy(() => import('./components/Apps/DevToysApp').then(m => ({ default: m.DevToysApp })));
 const MicrosoftStoreApp = lazy(() => import('./components/Apps/VisionDeckApp').then(m => ({ default: m.VisionDeckApp })));
 
 const AppLoadingSkeleton = () => (
@@ -548,12 +547,6 @@ export function App() {
         icon: 'vscode',
         initialSize: { width: 960, height: 620 },
         initialPosition: { x: 65 + (windows.length % 5) * 25, y: 28 + (windows.length % 5) * 20 }
-      },
-      devtoys: {
-        title: 'DevToys',
-        icon: 'devtoys',
-        initialSize: { width: 880, height: 600 },
-        initialPosition: { x: 80 + (windows.length % 5) * 25, y: 32 + (windows.length % 5) * 20 }
       }
     };
 
@@ -921,14 +914,6 @@ export function App() {
             <VSCodeApp initialFileId={win.data?.fileId} />
           </Suspense>
         );
-      case 'devtoys':
-      case 'devtools':
-      case 'tools':
-        return (
-          <Suspense fallback={<AppLoadingSkeleton />}>
-            <DevToysApp />
-          </Suspense>
-        );
       case 'settings':
       case 'clock':
         return (
@@ -1070,7 +1055,6 @@ export function App() {
               else if (cmd === 'codebreaker' || cmd === 'cipher' || cmd === 'vault' || cmd === 'hack' || cmd === 'cyber' || cmd === 'fallout') launchApp('codebreaker');
               else if (cmd === 'mail' || cmd === 'email' || cmd === 'contact') launchApp('mail');
               else if (cmd === 'code' || cmd === 'vscode' || cmd === 'ide') launchApp('vscode');
-              else if (cmd === 'devtoys' || cmd === 'devtools' || cmd === 'json' || cmd === 'jwt') launchApp('devtoys');
               else if (cmd === 'store' || cmd === 'ms-store' || cmd === 'market' || cmd === 'katalog') launchApp('ms-store');
               else if (cmd === 'visiondeck' || cmd === 'motto' || cmd === 'deck' || cmd === 'manifesto') launchApp('ms-store');
               else if (cmd === 'onlyus') launchApp('chrome', { projectId: 'onlyus' });

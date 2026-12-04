@@ -79,7 +79,6 @@ Daftar Perintah yang Tersedia:
   codebreaker   : [GAME] Membuka game tebak kode Code Breaker (hadiah sertifikat)
   mail / email  : [APP] Membuka Windows Mail untuk mengirim pesan langsung
   code / vscode : [APP] Membuka VS Code (inspeksi kode proyek & live playground)
-  devtoys       : [APP] Membuka DevToys (JSON, JWT/Base64, Warna, Password, Regex)
   whoami        : Informasi profil dan spesialisasi developer
   skills        : Ringkasan keahlian teknis (Tech Stack)
   projects      : Daftar proyek unggulan yang telah diselesaikan
@@ -254,13 +253,6 @@ LinkedIn : ${INITIAL_USER.linkedin}
       case 'vscode':
         if (onLaunchApp) onLaunchApp('vscode');
         output = `[+] Membuka Visual Studio Code (Project Architecture & Playground)...`;
-        break;
-
-      case 'devtoys':
-      case 'devtools':
-      case 'tools':
-        if (onLaunchApp) onLaunchApp('devtoys');
-        output = `[+] Membuka DevToys Developer Utilities...`;
         break;
 
       case 'game':

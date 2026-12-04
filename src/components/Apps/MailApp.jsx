@@ -22,7 +22,7 @@ const getInboxMessages = (lang) => [
   {
     id: 'msg-availability',
     from: 'Agung Krisna',
-    fromEmail: INITIAL_USER.email,
+    fromEmail: 'Portfolio Inbox',
     subject: lang === 'en'
       ? 'Open to Work: Full-Time, Remote & Freelance Availability'
       : 'Ketersediaan Kerja: Full-Time, Remote & Freelance',
@@ -37,7 +37,7 @@ const getInboxMessages = (lang) => [
   {
     id: 'msg-process',
     from: 'Agung Krisna',
-    fromEmail: INITIAL_USER.email,
+    fromEmail: 'Portfolio Inbox',
     subject: lang === 'en'
       ? 'How I Build Products (Engineering Standards)'
       : 'Cara Kerja & Standar Pengembangan Proyek',
@@ -52,17 +52,17 @@ const getInboxMessages = (lang) => [
   {
     id: 'msg-tour',
     from: 'Agung Krisna',
-    fromEmail: INITIAL_USER.email,
+    fromEmail: 'Portfolio Inbox',
     subject: lang === 'en'
       ? 'Quick Guide: Useful Apps Inside This Portfolio'
       : 'Panduan Singkat: Aplikasi Berguna di Portofolio Ini',
     preview: lang === 'en'
-      ? 'Explore Recruiter Hub, VS Code Explorer, DevToys utilities, and interactive games...'
-      : 'Jelajahi CV & Recruiter Hub, VS Code Explorer, utilitas DevToys, dan game interaktif...',
+      ? 'Explore Recruiter Hub, VS Code Explorer, Mail, and interactive games...'
+      : 'Jelajahi CV & Recruiter Hub, VS Code Explorer, Mail, dan game interaktif...',
     date: lang === 'en' ? 'Info' : 'Info',
     body: lang === 'en'
-      ? `Quick map of what you can try here:\n\n- Curriculum Vitae (Recruiter Hub): Filter projects by tech stack, switch ID/EN, and export CV.\n- VS Code: Inspect architecture & code snippets from Tatagih, SIGAP, and this OS, plus a live HTML/CSS playground.\n- DevToys: Real client-side developer tools (JSON Formatter, JWT/Base64, Color Contrast, Password/UUID, Regex).\n- Code Breaker, Solitaire & Chess: Win any game to unlock a downloadable achievement certificate (PNG).\n- Language Toggle: Switch IND / ENG anytime from the bottom-right taskbar.`
-      : `Peta singkat aplikasi yang bisa Anda coba di sini:\n\n- Curriculum Vitae (Recruiter Hub): Filter proyek berdasarkan tech stack, ganti bahasa ID/EN, dan cetak/unduh CV.\n- VS Code: Lihat cuplikan kode dan catatan arsitektur dari Tatagih, SIGAP, dan OS ini, ditambah live playground HTML/CSS.\n- DevToys: Alat bantu developer 100% client-side (JSON Formatter, JWT/Base64, Color Contrast, Password/UUID, Regex).\n- Code Breaker, Solitaire & Catur: Menangkan salah satu game untuk mendapatkan sertifikat pencapaian yang bisa diunduh (PNG).\n- Ganti Bahasa: Klik tombol IND / ENG di taskbar kanan bawah kapan saja.`
+      ? `Quick map of what you can try here:\n\n- Curriculum Vitae (Recruiter Hub): Filter projects by tech stack, switch ID/EN, and export CV.\n- VS Code: Inspect architecture & code snippets from Tatagih, SIGAP, and this OS, plus a live HTML/CSS playground.\n- Code Breaker, Solitaire & Chess: Win any game to unlock a downloadable achievement certificate (PNG).\n- Language Toggle: Switch IND / ENG anytime from the bottom-right taskbar.`
+      : `Peta singkat aplikasi yang bisa Anda coba di sini:\n\n- Curriculum Vitae (Recruiter Hub): Filter proyek berdasarkan tech stack, ganti bahasa ID/EN, dan cetak/unduh CV.\n- VS Code: Lihat cuplikan kode dan catatan arsitektur dari Tatagih, SIGAP, dan OS ini, ditambah live playground HTML/CSS.\n- Code Breaker, Solitaire & Catur: Menangkan salah satu game untuk mendapatkan sertifikat pencapaian yang bisa diunduh (PNG).\n- Ganti Bahasa: Klik tombol IND / ENG di taskbar kanan bawah kapan saja.`
   }
 ];
 
@@ -275,11 +275,11 @@ export const MailApp = ({ onLaunchApp, initialTemplate = null }) => {
         </nav>
 
         <div className="mail-account-card">
-          <div className="mail-account-label">{t('Tujuan Kontak', 'Direct Contact')}</div>
-          <div className="mail-account-email" title={INITIAL_USER.email}>{INITIAL_USER.email}</div>
-          <button type="button" className="mail-copy-btn" onClick={handleCopyEmail}>
-            {copiedEmail ? <Check size={13} /> : <Copy size={13} />}
-            <span>{copiedEmail ? t('Tersalin', 'Copied') : t('Salin Email', 'Copy Email')}</span>
+          <div className="mail-account-label">{t('Kontak Langsung', 'Direct Contact')}</div>
+          <div className="mail-account-email">{t('Kirim lewat formulir', 'Send via form')}</div>
+          <button type="button" className="mail-copy-btn" onClick={handleOpenCompose}>
+            <PenSquare size={13} />
+            <span>{t('Buka Formulir', 'Open Form')}</span>
           </button>
         </div>
       </aside>

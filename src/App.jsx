@@ -6,6 +6,7 @@ import { ExternalLink } from 'lucide-react';
 
 import { WinIcon } from './components/Common/WinIcon';
 import { ClippyAssistant } from './components/Common/ClippyAssistant';
+import { ErrorBoundary } from './components/Common/ErrorBoundary';
 import { DESKTOP_ITEMS, INTRO_NOTE_CONTENT, INITIAL_USER } from './data/fileSystem';
 import { isMobileDevice } from './utils/device';
 import { 
@@ -911,7 +912,7 @@ export function App() {
       case 'code':
         return (
           <Suspense fallback={<AppLoadingSkeleton />}>
-            <VSCodeApp initialFileId={win.data?.fileId} />
+            <VSCodeApp initialFileId={win.data?.fileId || win.data?.initialFileId} />
           </Suspense>
         );
       case 'settings':
@@ -1009,7 +1010,9 @@ export function App() {
             'ms-store', 'visiondeck'
           ].includes(win.appId) || Boolean(win.data?.projectId)}
         >
-          {renderAppContent(win)}
+          <ErrorBoundary inline>
+            {renderAppContent(win)}
+          </ErrorBoundary>
         </Window>
       ))}
 

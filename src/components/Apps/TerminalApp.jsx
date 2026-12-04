@@ -195,8 +195,8 @@ Jendela Vision Deck 3D Holographic Card Deck sedang diluncurkan...
 PENGALAMAN & KUALIFIKASI:
 --------------------------------------------------
 - Pengalaman : ${RECRUITER_SUMMARY.experienceYears}
-- Pendidikan : S1 Teknik Informatika (IPK 3.84)
-- Hubungi WhatsApp untuk penawaran: ${INITIAL_USER.whatsapp}
+- Pendidikan : S1 Teknologi Informasi - ITB STIKOM Bali
+- Kontak     : Ketik 'mail' untuk mengirim email langsung
 `;
         break;
 
@@ -204,10 +204,10 @@ PENGALAMAN & KUALIFIKASI:
         output = `
 KONTAK RESMI AGUNG KRISNA:
 --------------------------------------------------
-Email    : ${INITIAL_USER.email}
-WhatsApp : ${INITIAL_USER.phone} (Link: ${INITIAL_USER.whatsapp})
+Mail     : Ketik 'mail' atau buka aplikasi Mail di Desktop
 GitHub   : ${INITIAL_USER.github}
 LinkedIn : ${INITIAL_USER.linkedin}
+Website  : ${INITIAL_USER.website}
 `;
         break;
 

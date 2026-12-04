@@ -20,11 +20,10 @@ const CV = {
   about:
     'An enthusiastic and fast-learning IT student specializing in Full-Stack Web & Mobile Development (Flutter, React, Laravel) with a strong foundation in Cybersecurity. Experienced in building robust commercial mobile apps, RESTful backends, and AI integrations with secure clean architecture. Having a persistent personality, high attention to UI/UX performance, and great time management.',
   contact: {
-    phone: '+6282247846546',
-    email: 'kresnaartha3@gmail.com',
+    location: 'Denpasar, Bali (WITA)',
+    mailLabel: 'Kirim Pesan via Mail',
     linkedin: 'linkedin.com/in/krisnaartha',
-    github: 'antartica1',
-    whatsapp: '#'
+    github: 'antartica1'
   },
   skills: [
     { name: 'Flutter & Dart', level: 90, icon: Code },
@@ -413,10 +412,10 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
     playClickSound();
     const summaryText = [
       `${CV.fullName} - ${CV.role}`,
-      `Phone/WhatsApp: ${CV.contact.phone}`,
-      `Email: ${CV.contact.email}`,
-      `LinkedIn: ${CV.contact.linkedin}`,
-      `GitHub: github.com/${CV.contact.github}`,
+      `Location: ${CV.contact.location}`,
+      `LinkedIn: https://${CV.contact.linkedin}`,
+      `GitHub: https://github.com/${CV.contact.github}`,
+      `Portfolio: https://portofolio.krisnaartha.my.id`,
       '',
       CV.about,
       '',
@@ -913,20 +912,24 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
                   <SectionHead title="Contact" icon={Phone} />
                   <ul className="cv-contact">
                     <li>
-                      <span className="cv-ico"><Phone size={12} fill="#fff" strokeWidth={0} /></span>
+                      <span className="cv-ico"><Globe size={12} /></span>
+                      <span>{CV.contact.location}</span>
+                    </li>
+                    <li>
+                      <span className="cv-ico"><Mail size={12} /></span>
                       <button
                         type="button"
                         onClick={() => {
                           playClickSound();
                           if (onOpenApp) {
-                            onOpenApp('whatsapp');
+                            onOpenApp('mail', { template: 'direct' });
                           }
                         }}
-                        title="Buka Aplikasi WhatsApp Web OS"
+                        title="Buka Aplikasi Mail"
                         style={{
                           background: 'none',
                           border: 'none',
-                          color: '#e2e8f0',
+                          color: 'inherit',
                           padding: 0,
                           fontSize: 'inherit',
                           fontFamily: 'inherit',
@@ -935,12 +938,8 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
                           textAlign: 'left'
                         }}
                       >
-                        {CV.contact.phone}
+                        {CV.contact.mailLabel}
                       </button>
-                    </li>
-                    <li>
-                      <span className="cv-ico"><Mail size={12} /></span>
-                      <a href={`mailto:${CV.contact.email}`}>{CV.contact.email}</a>
                     </li>
                     <li>
                       <LinkedInIcon />

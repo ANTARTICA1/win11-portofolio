@@ -8,8 +8,6 @@ export const INITIAL_USER = {
   degree: "Information Technology",
   location: "Denpasar, Bali, Indonesia",
   email: "kresnaartha3@gmail.com",
-  phone: "+62 822-4784-6546",
-  whatsapp: "https://wa.me/6282247846546?text=Halo%20Agung,%20kami%20tertarik%20dengan%20profil%20portfolio%20Anda",
   github: "https://github.com/ANTARTICA1",
   linkedin: "https://linkedin.com/in/krisnaartha",
   website: "https://portofolio.krisnaartha.my.id",
@@ -1052,14 +1050,13 @@ PENGALAMAN:
         size: "1.2 KB",
         content: `INFORMASI KONTAK RESMI:
 --------------------------------------------
-Email       : kresnaartha3@gmail.com
-WhatsApp    : +62 822-4784-6546
+Kontak      : Buka aplikasi Mail di Desktop untuk mengirim pesan langsung
 LinkedIn    : https://linkedin.com/in/krisnaartha
 GitHub      : https://github.com/ANTARTICA1
 Portfolio   : https://portofolio.krisnaartha.my.id
 
 Tertarik untuk berkolaborasi atau merekrut saya?
-Silakan klik link WhatsApp atau kirim pesan email langsung!
+Silakan kirim pesan langsung melalui aplikasi Mail di Desktop!
 `
       }
     ]
@@ -1169,7 +1166,7 @@ PANDUAN SINGKAT:
      * Tatagih: "Membantu mengatur agar duit tak kabur"
 
 
-• Email     : kresnaartha3@gmail.com
+• Kontak    : Melalui aplikasi Mail di Desktop
 • LinkedIn  : https://linkedin.com/in/krisnaartha
 • Website   : https://portofolio.krisnaartha.my.id
 

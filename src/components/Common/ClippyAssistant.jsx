@@ -193,9 +193,8 @@ export const ClippyAssistant = ({
       if (onOpenRecruiter) onOpenRecruiter();
       else if (onLaunchApp) onLaunchApp('recruiter');
     } else if (actionType === 'whatsapp') {
-      if (onOpenWhatsApp) onOpenWhatsApp();
-      else if (onLaunchApp) onLaunchApp('whatsapp');
-      else window.open(INITIAL_USER.whatsapp, '_blank', 'noopener,noreferrer');
+      if (onLaunchApp) onLaunchApp('mail', { template: 'direct' });
+      else if (onOpenWhatsApp) onOpenWhatsApp();
     } else if (actionType === 'random_project') {
       const randomProj = PROJECTS_LIST[Math.floor(Math.random() * PROJECTS_LIST.length)];
       if (onLaunchApp) onLaunchApp('chrome', { projectId: randomProj });

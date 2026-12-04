@@ -229,15 +229,11 @@ export const MailApp = ({ initialTemplate = null }) => {
     } catch {
       setSendState('error');
       setSendNotice(t(
-        'Pengiriman langsung gagal. Anda dapat menggunakan tombol Buka Aplikasi Email.',
-        'Direct delivery failed. You can use the Open Email Client button.'
+        'Pengiriman gagal karena kendala jaringan. Silakan coba kirim ulang atau hubungi via LinkedIn.',
+        'Delivery failed due to a network issue. Please try again or reach out via LinkedIn.'
       ));
     }
   };
-
-  const mailtoHref = `mailto:${INITIAL_USER.email}?subject=${encodeURIComponent(subject || 'Halo Agung')}&body=${encodeURIComponent(
-    `${messageBody}\n\n--\n${senderName} (${senderEmail})`
-  )}`;
 
   return (
     <div className={`wmail ${mobileDetailOpen ? 'is-mobile-detail' : ''}`}>
@@ -466,8 +462,8 @@ export const MailApp = ({ initialTemplate = null }) => {
                   {sendState === 'sent' ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
                   <span>{sendNotice}</span>
                   {sendState === 'error' && (
-                    <a href={mailtoHref} className="wmail-fallback-link">
-                      <span>{t('Buka Aplikasi Email', 'Open Email Client')}</span>
+                    <a href={INITIAL_USER.linkedin} target="_blank" rel="noopener noreferrer" className="wmail-fallback-link">
+                      <span>LinkedIn</span>
                       <ExternalLink size={12} />
                     </a>
                   )}

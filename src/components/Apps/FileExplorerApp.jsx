@@ -143,8 +143,7 @@ Nama Lengkap : Anak Agung Ngurah Krisna Artha Wibawa
 Pendidikan   : S1 Teknologi Informasi - ITB STIKOM Bali
 Status       : Open to Work (Full-Time / Freelance)
 Lokasi       : Denpasar, Bali, Indonesia
-Email        : kresnaartha3@gmail.com
-WhatsApp     : +62 822-4784-6546
+Kontak       : Melalui aplikasi Mail di Desktop
 LinkedIn     : https://linkedin.com/in/krisnaartha
 GitHub       : https://github.com/ANTARTICA1
 Website      : https://portofolio.krisnaartha.my.id

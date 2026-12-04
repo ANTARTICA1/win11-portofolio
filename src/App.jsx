@@ -1110,7 +1110,7 @@ export function App() {
         <ClippyAssistant
           onClose={() => setClippyActive(false)}
           onOpenRecruiter={() => launchApp('recruiter')}
-          onOpenWhatsApp={() => window.open(INITIAL_USER.whatsapp, '_blank', 'noopener,noreferrer')}
+          onOpenWhatsApp={() => launchApp('mail', { template: 'direct' })}
           onLaunchApp={launchApp}
           onSelectWallpaper={setWallpaper}
           currentWallpaper={wallpaper}

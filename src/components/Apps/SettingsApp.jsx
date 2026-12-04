@@ -15,7 +15,7 @@ export const SettingsApp = ({
   onToggleTheme,
   onLaunchApp
 }) => {
-  const [activeTab, setActiveTab] = useState('system');
+  const [activeTab, setActiveTab] = useState('personalization');
   const [soundActive, setSoundActive] = useState(isSoundEnabled());
   const [isMobile, setIsMobile] = useState(typeof window !== 'undefined' ? window.innerWidth <= 768 : false);
   const [copied, setCopied] = useState(false);

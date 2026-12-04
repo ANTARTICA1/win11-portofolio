@@ -1479,9 +1479,9 @@
   border: 1px solid #222b3d;
   border-radius: 12px;
   width: 100%;
-  max-width: 1280px;
-  height: 94vh;
-  max-height: 94vh;
+  max-width: 1240px;
+  height: min(92vh, calc(100vh - 24px));
+  max-height: calc(100vh - 24px);
   display: flex;
   flex-direction: column;
   box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9);

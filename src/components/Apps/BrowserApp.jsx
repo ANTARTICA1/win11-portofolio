@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { 
   ArrowLeft, ArrowRight, RotateCw, Lock, Star, ExternalLink, 
   CheckCircle2, ChevronDown, Plus, X, ZoomIn, FolderGit2,
@@ -1187,10 +1188,13 @@ export const BrowserApp = ({ onOpenFile, initialProject = 'tatagih', initialUrl 
         )}
       </div>
 
-      {selectedPhotoModal && (
+      {selectedPhotoModal && createPortal(
         <div
           className="lightbox-overlay"
-          onClick={() => setSelectedPhotoModal(null)}
+          onClick={() => {
+            setLightboxZoom(1);
+            setSelectedPhotoModal(null);
+          }}
         >
           <div
             className="lightbox-dialog"
@@ -1227,9 +1231,15 @@ export const BrowserApp = ({ onOpenFile, initialProject = 'tatagih', initialUrl 
                 </a>
 
                 <button
+                  type="button"
                   className="lightbox-close-btn"
-                  onClick={() => setSelectedPhotoModal(null)}
+                  onClick={() => {
+                    playClickSound();
+                    setLightboxZoom(1);
+                    setSelectedPhotoModal(null);
+                  }}
                   title="Tutup (Esc)"
+                  aria-label="Tutup pratinjau gambar"
                 >
                   <X size={18} />
                 </button>
@@ -1290,7 +1300,8 @@ export const BrowserApp = ({ onOpenFile, initialProject = 'tatagih', initialUrl 
               </div>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

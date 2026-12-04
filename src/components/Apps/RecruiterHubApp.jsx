@@ -6,6 +6,8 @@ import {
 } from 'lucide-react';
 import { playClickSound } from '../../utils/sound';
 import { useLanguage } from '../../context/LanguageContext';
+import { PROJECTS_DATA } from '../../data/projectsData';
+import './RecruiterHubApp.css';
 
 /* ------------------------------------------------------------------ */
 /*  DATA CV — mengikuti CV asli (gambar contoh) + proyek di portfolio  */
@@ -341,10 +343,29 @@ const PROJECT_ID_MAP = {
   'ITB STIKOM Bali TheoTown': 'theotown'
 };
 
+const PROJECT_ICON_MAP = {
+  lintas: '/icons/lintas.png',
+  sigap: '/icons/sigap.png',
+  onlyus: '/icons/onlyus.png',
+  nenacare: '/icons/nenacare.png',
+  tatagih: '/icons/tatagih.png',
+  temuin: '/icons/temuin.png',
+  bingkai: '/icons/bingkai.png',
+  theotown: '/icons/theotown-stikom.svg'
+};
+
+const PROJECT_VSCODE_MAP = {
+  tatagih: 'tatagih-analyzer',
+  sigap: 'sigap-motion',
+  lintas: 'lintas-bridge'
+};
+
 export const RecruiterHubApp = ({ onOpenApp }) => {
   const { lang, toggleLang, t } = useLanguage();
   const [viewMode, setViewMode] = useState('cv'); // 'cv' (primary) | 'brief' (secondary)
   const [stackFilter, setStackFilter] = useState('all');
+  const [selectedProjName, setSelectedProjName] = useState('Lintas');
+  const [activePhotoIdx, setActivePhotoIdx] = useState(0);
   const [zoom, setZoom] = useState(100);
   const [copied, setCopied] = useState(false);
   const viewportRef = useRef(null);
@@ -352,6 +373,12 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
 
   const activeFilterObj = STACK_FILTERS.find((f) => f.id === stackFilter) || STACK_FILTERS[0];
   const filteredProjects = CV.projects.filter((p) => activeFilterObj.match(`${p.stack} ${p.tagline} ${p.desc}`));
+  const selectedProject = filteredProjects.find((p) => p.name === selectedProjName) || filteredProjects[0] || CV.projects[0];
+  const selectedProjId = PROJECT_ID_MAP[selectedProject.name];
+  const richProject = PROJECTS_DATA[selectedProjId] || null;
+  const projectPhotos = richProject?.photos || [];
+  const currentPhoto = projectPhotos[activePhotoIdx] || projectPhotos[0] || null;
+  const vscodeFileId = PROJECT_VSCODE_MAP[selectedProjId] || null;
 
   // Sesuaikan zoom awal dengan lebar jendela supaya CV langsung terlihat utuh
   useEffect(() => {
@@ -662,175 +689,190 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
         </div>
       </div>
 
-      {/* ---------------- Konten Sekunder: Indeks Proyek Flat ---------------- */}
+      {/* ---------------- Konten Sekunder: Master-Detail Indeks Proyek ---------------- */}
       {viewMode === 'brief' && (
-        <div style={{ flex: 1, overflowY: 'auto', padding: '24px 28px', backgroundColor: '#1a1b24', color: '#f3f4f6' }}>
-          <div style={{ maxWidth: '860px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-            {/* Header Profil Flat */}
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: '16px',
-              flexWrap: 'wrap',
-              paddingBottom: '18px',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: '220px', flex: 1 }}>
-                <img
-                  src={CV.photo}
-                  alt={CV.fullName}
-                  style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }}
-                />
+        <div className="rh-index">
+          <aside className="rh-sidebar" aria-label={t('Daftar Proyek', 'Project List')}>
+            <div className="rh-sidebar-top">
+              <div className="rh-sidebar-head">
+                <span>{t('DAFTAR PROYEK', 'PROJECTS')}</span>
+                <span>{filteredProjects.length}</span>
+              </div>
+              <select
+                className="rh-filter-select"
+                value={stackFilter}
+                onChange={(e) => {
+                  playClickSound();
+                  setStackFilter(e.target.value);
+                  setActivePhotoIdx(0);
+                }}
+                aria-label={t('Filter teknologi', 'Filter technology')}
+              >
+                {STACK_FILTERS.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    {lang === 'en' ? f.labelEn : f.labelId}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="rh-project-list">
+              {filteredProjects.map((project) => {
+                const pid = PROJECT_ID_MAP[project.name];
+                const isActive = selectedProject.name === project.name;
+                return (
+                  <button
+                    key={project.name}
+                    type="button"
+                    className={`rh-proj-item ${isActive ? 'is-active' : ''}`}
+                    onClick={() => {
+                      playClickSound();
+                      setSelectedProjName(project.name);
+                      setActivePhotoIdx(0);
+                    }}
+                  >
+                    <img
+                      src={PROJECT_ICON_MAP[pid] || '/icons/folder.png'}
+                      alt=""
+                      className="rh-proj-icon"
+                      loading="lazy"
+                    />
+                    <div className="rh-proj-meta">
+                      <div className="rh-proj-name">{project.name}</div>
+                      <div className="rh-proj-sub">{project.tagline}</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </aside>
+
+          <main className="rh-detail">
+            <div className="rh-detail-inner">
+              <div className="rh-detail-header">
+                <div className="rh-detail-id">
+                  <img
+                    src={PROJECT_ICON_MAP[selectedProjId] || '/icons/folder.png'}
+                    alt={selectedProject.name}
+                    className="rh-detail-icon"
+                  />
+                  <div style={{ minWidth: 0 }}>
+                    <h2 className="rh-detail-title">{selectedProject.name}</h2>
+                    <div className="rh-detail-tagline">{selectedProject.tagline}</div>
+                    {richProject?.category && (
+                      <div className="rh-detail-cat">
+                        {richProject.category}{richProject.period ? ` · ${richProject.period}` : ''}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rh-detail-actions">
+                  {onOpenApp && selectedProjId && (
+                    <button
+                      type="button"
+                      className="rh-btn-primary"
+                      onClick={() => {
+                        playClickSound();
+                        onOpenApp('chrome', { projectId: selectedProjId });
+                      }}
+                    >
+                      <Globe size={13} />
+                      <span>{t('Buka Studi Kasus', 'Open Case Study')}</span>
+                    </button>
+                  )}
+                  {onOpenApp && vscodeFileId && (
+                    <button
+                      type="button"
+                      className="rh-btn-secondary"
+                      onClick={() => {
+                        playClickSound();
+                        onOpenApp('vscode', { initialFileId: vscodeFileId });
+                      }}
+                    >
+                      <Code size={13} />
+                      <span>{t('Lihat Kode', 'Inspect Code')}</span>
+                    </button>
+                  )}
+                  <a
+                    href={selectedProject.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="rh-btn-secondary"
+                  >
+                    <ExternalLink size={13} />
+                    <span>GitHub</span>
+                  </a>
+                </div>
+              </div>
+
+              {currentPhoto?.imageUrl && (
+                <div className="rh-preview-wrap">
+                  <div className="rh-preview-stage">
+                    <img src={currentPhoto.imageUrl} alt={currentPhoto.title || selectedProject.name} />
+                  </div>
+                  <div className="rh-preview-bar">
+                    <div className="rh-preview-caption">{currentPhoto.title}</div>
+                    {projectPhotos.length > 1 && (
+                      <div className="rh-thumb-strip">
+                        {projectPhotos.map((ph, idx) => (
+                          <button
+                            key={ph.id || idx}
+                            type="button"
+                            className={`rh-thumb-btn ${idx === activePhotoIdx ? 'is-active' : ''}`}
+                            onClick={() => { playClickSound(); setActivePhotoIdx(idx); }}
+                            title={ph.title}
+                          >
+                            <img src={ph.imageUrl} alt="" loading="lazy" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <p className="rh-desc">
+                {lang === 'id' && richProject?.description ? richProject.description : selectedProject.desc}
+              </p>
+
+              {richProject?.stats?.length > 0 && (
+                <div className="rh-stats-strip">
+                  {richProject.stats.slice(0, 4).map((st) => (
+                    <div key={st.label} className="rh-stat-cell">
+                      <div className="rh-stat-label">{st.label}</div>
+                      <div className="rh-stat-val">{st.value}</div>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="rh-columns">
+                {richProject?.keyFeatures?.length > 0 && (
+                  <div>
+                    <h3 className="rh-section-title">{t('Fitur Utama', 'Key Highlights')}</h3>
+                    <ul className="rh-feature-list">
+                      {richProject.keyFeatures.slice(0, 4).map((feat) => (
+                        <li key={feat.title} className="rh-feature-item">
+                          <div className="rh-feature-title">{feat.title}</div>
+                          <div className="rh-feature-desc">{feat.desc}</div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
                 <div>
-                  <div style={{ fontSize: '16px', fontWeight: 600, color: '#ffffff' }}>{CV.fullName}</div>
-                  <div style={{ fontSize: '12.5px', color: '#9ca3af', marginTop: '2px' }}>
-                    {CV.role} · Denpasar, Bali (WITA)
+                  <h3 className="rh-section-title">Tech Stack</h3>
+                  <div className="rh-stack-list">
+                    {(richProject?.stack || selectedProject.stack.split(' \u00b7 ')).slice(0, 8).map((tech) => (
+                      <div key={tech} className="rh-stack-row">{tech}</div>
+                    ))}
                   </div>
                 </div>
               </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                {onOpenApp && (
-                  <button
-                    type="button"
-                    onClick={() => { playClickSound(); onOpenApp('vscode'); }}
-                    style={{
-                      display: 'inline-flex', alignItems: 'center', gap: '6px',
-                      height: '30px', padding: '0 10px', borderRadius: '4px',
-                      border: '1px solid rgba(255,255,255,0.14)', backgroundColor: 'transparent',
-                      color: '#e5e7eb', fontSize: '12px', fontWeight: 500, cursor: 'pointer'
-                    }}
-                  >
-                    <Code size={13} />
-                    <span>{t('Lihat Kode (VS Code)', 'Inspect Code (VS Code)')}</span>
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => { playClickSound(); setViewMode('cv'); }}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: '6px',
-                    height: '30px', padding: '0 12px', borderRadius: '4px',
-                    border: 'none', backgroundColor: '#0078d4',
-                    color: '#ffffff', fontSize: '12px', fontWeight: 600, cursor: 'pointer'
-                  }}
-                >
-                  <FileText size={13} />
-                  <span>{t('Kembali ke CV A4', 'Back to A4 CV')}</span>
-                </button>
-              </div>
             </div>
-
-            {/* Ringkasan Singkat Flat */}
-            <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.65, color: '#cbd5e1' }}>
-              {lang === 'id'
-                ? 'Mahasiswa Teknologi Informasi (ITB STIKOM Bali) yang berfokus pada pengembangan Web Full-Stack & Mobile (Flutter, React, Laravel, FastAPI) serta dasar Cybersecurity. Berpengalaman membangun aplikasi komersial, integrasi AI (Gemini API), dan sistem real-time yang rapi, ringan, dan responsif.'
-                : CV.about}
-            </p>
-
-            {/* Filter & Daftar Proyek Flat (Tanpa Bento Grid) */}
-            <div>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: '10px',
-                paddingBottom: '10px',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.08)'
-              }}>
-                <span style={{ fontSize: '12.5px', fontWeight: 600, color: '#e2e8f0' }}>
-                  {t(`Daftar Proyek (${filteredProjects.length})`, `Projects (${filteredProjects.length})`)}
-                </span>
-                <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
-                  {STACK_FILTERS.map((f) => {
-                    const active = stackFilter === f.id;
-                    return (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => { playClickSound(); setStackFilter(f.id); }}
-                        style={{
-                          height: '26px',
-                          padding: '0 9px',
-                          borderRadius: '4px',
-                          border: 'none',
-                          borderBottom: active ? '2px solid #0078d4' : '2px solid transparent',
-                          backgroundColor: active ? 'rgba(0, 120, 212, 0.14)' : 'transparent',
-                          color: active ? '#ffffff' : '#9ca3af',
-                          fontSize: '11.5px',
-                          fontWeight: active ? 600 : 400,
-                          cursor: 'pointer'
-                        }}
-                      >
-                        {lang === 'en' ? f.labelEn : f.labelId}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column' }}>
-                {filteredProjects.map((project) => {
-                  const projKey = PROJECT_ID_MAP[project.name];
-                  return (
-                    <div
-                      key={project.name}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'flex-start',
-                        justifyContent: 'space-between',
-                        gap: '16px',
-                        padding: '14px 4px',
-                        borderBottom: '1px solid rgba(255, 255, 255, 0.06)'
-                      }}
-                    >
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
-                          <strong style={{ fontSize: '13.5px', color: '#ffffff', fontWeight: 600 }}>{project.name}</strong>
-                          <span style={{ fontSize: '12px', color: '#7dd3fc' }}>{project.tagline}</span>
-                        </div>
-                        <div style={{ fontSize: '12.5px', color: '#9ca3af', lineHeight: 1.5, marginTop: '4px' }}>
-                          {project.desc}
-                        </div>
-                        <div style={{ fontSize: '11px', color: '#6b7280', marginTop: '6px' }}>
-                          {project.stack}
-                        </div>
-                      </div>
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexShrink: 0, paddingTop: '2px' }}>
-                        {onOpenApp && projKey && (
-                          <button
-                            type="button"
-                            onClick={() => { playClickSound(); onOpenApp('chrome', { projectId: projKey }); }}
-                            style={{
-                              border: 'none', background: 'transparent', color: '#e2e8f0',
-                              fontSize: '12px', fontWeight: 500, cursor: 'pointer', padding: 0
-                            }}
-                          >
-                            {t('Detail', 'View')}
-                          </button>
-                        )}
-                        <a
-                          href={project.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          style={{
-                            fontSize: '12px', color: '#60a5fa', textDecoration: 'none',
-                            display: 'inline-flex', alignItems: 'center', gap: '4px'
-                          }}
-                        >
-                          <span>GitHub</span>
-                          <ExternalLink size={11} />
-                        </a>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
+          </main>
         </div>
       )}
 

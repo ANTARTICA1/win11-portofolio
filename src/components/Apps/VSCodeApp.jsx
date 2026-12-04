@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef } from 'react';
 import {
   Files,
   ChevronRight,
@@ -270,10 +270,11 @@ const KEYWORDS = new Set([
   'import', 'export', 'from', 'function', 'const', 'let', 'var', 'return',
   'if', 'else', 'for', 'continue', 'class', 'namespace', 'use', 'public',
   'private', 'static', 'final', 'void', 'required', 'new', 'match', 'default',
-  'foreach', 'as', 'array', 'float', 'string', 'double', 'int', 'bool', 'null'
+  'foreach', 'as', 'array', 'float', 'string', 'double', 'int', 'bool', 'null',
+  'true', 'false', 'this'
 ]);
 
-const TOKEN_RE = /(\/\/.*$)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_$][A-Za-z0-9_$]*\b)/g;
+const TOKEN_RE = /(\/\/.*$)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*")|(\$[A-Za-z_][A-Za-z0-9_]*)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_][A-Za-z0-9_]*\b)(?=\s*\()|(\b[A-Za-z_][A-Za-z0-9_]*\b)|(<\?php)/g;
 
 function highlightLine(line) {
   const parts = [];
@@ -285,13 +286,23 @@ function highlightLine(line) {
     if (match.index > lastIdx) {
       parts.push(line.slice(lastIdx, match.index));
     }
-    const [full, comment, str, num, ident] = match;
+    const [full, comment, str, phpVar, num, fnCall, ident, phpTag] = match;
     if (comment) {
       parts.push(<span key={match.index} className="vsc-tok-comment">{full}</span>);
     } else if (str) {
       parts.push(<span key={match.index} className="vsc-tok-string">{full}</span>);
+    } else if (phpVar) {
+      parts.push(<span key={match.index} className="vsc-tok-attr">{full}</span>);
     } else if (num) {
       parts.push(<span key={match.index} className="vsc-tok-number">{full}</span>);
+    } else if (phpTag) {
+      parts.push(<span key={match.index} className="vsc-tok-keyword">{full}</span>);
+    } else if (fnCall) {
+      if (KEYWORDS.has(fnCall)) {
+        parts.push(<span key={match.index} className="vsc-tok-keyword">{full}</span>);
+      } else {
+        parts.push(<span key={match.index} className="vsc-tok-fn">{full}</span>);
+      }
     } else if (ident) {
       if (KEYWORDS.has(ident)) {
         parts.push(<span key={match.index} className="vsc-tok-keyword">{full}</span>);
@@ -308,6 +319,187 @@ function highlightLine(line) {
     parts.push(line.slice(lastIdx));
   }
   return parts.length > 0 ? parts : ' ';
+}
+
+function highlightCssValue(val, keyPrefix) {
+  const nodes = [];
+  const re = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#[0-9a-fA-F]{3,8}\b)|(\b\d+(?:\.\d+)?(?:px|rem|em|vh|vw|%|s|ms|deg|fr)?\b)|(\b[a-zA-Z-]+)(?=\()|(\b(?:none|auto|solid|grid|flex|block|inline-block|center|pointer|bold|sans-serif|monospace|serif|transparent|inherit|relative|absolute|fixed|hidden)\b)/g;
+  let last = 0;
+  let m;
+  while ((m = re.exec(val)) !== null) {
+    if (m.index > last) nodes.push(val.slice(last, m.index));
+    const [full, str, hex, num, fn, kw] = m;
+    if (str) {
+      nodes.push(<span key={`${keyPrefix}-s-${m.index}`} className="vsc-tok-string">{full}</span>);
+    } else if (hex) {
+      nodes.push(<span key={`${keyPrefix}-h-${m.index}`} className="vsc-tok-hex">{full}</span>);
+    } else if (num) {
+      nodes.push(<span key={`${keyPrefix}-n-${m.index}`} className="vsc-tok-number">{full}</span>);
+    } else if (fn) {
+      nodes.push(<span key={`${keyPrefix}-f-${m.index}`} className="vsc-tok-fn">{full}</span>);
+    } else if (kw) {
+      nodes.push(<span key={`${keyPrefix}-k-${m.index}`} className="vsc-tok-string">{full}</span>);
+    }
+    last = m.index + full.length;
+  }
+  if (last < val.length) nodes.push(val.slice(last));
+  return nodes;
+}
+
+function highlightCssBlock(cssText, keyPrefix) {
+  const nodes = [];
+  let i = 0;
+  let inRule = false;
+  let k = 0;
+
+  while (i < cssText.length) {
+    // CSS comment
+    if (cssText[i] === '/' && cssText[i + 1] === '*') {
+      const end = cssText.indexOf('*/', i + 2);
+      const sliceEnd = end === -1 ? cssText.length : end + 2;
+      nodes.push(<span key={`${keyPrefix}-c-${k++}`} className="vsc-tok-comment">{cssText.slice(i, sliceEnd)}</span>);
+      i = sliceEnd;
+      continue;
+    }
+
+    if (cssText[i] === '{') {
+      inRule = true;
+      nodes.push(<span key={`${keyPrefix}-b-${k++}`} className="vsc-tok-brace">{'{'}</span>);
+      i += 1;
+      continue;
+    }
+
+    if (cssText[i] === '}') {
+      inRule = false;
+      nodes.push(<span key={`${keyPrefix}-b-${k++}`} className="vsc-tok-brace">{'}'}</span>);
+      i += 1;
+      continue;
+    }
+
+    if (!inRule) {
+      // Selector text until '{' or '/*'
+      const nextBrace = cssText.indexOf('{', i);
+      const nextComment = cssText.indexOf('/*', i);
+      let next = cssText.length;
+      if (nextBrace !== -1) next = Math.min(next, nextBrace);
+      if (nextComment !== -1) next = Math.min(next, nextComment);
+      const chunk = cssText.slice(i, next);
+      // Preserve leading/trailing whitespace outside selector span
+      const selMatch = /^(\s*)([\s\S]*?)(\s*)$/.exec(chunk);
+      if (selMatch && selMatch[2]) {
+        if (selMatch[1]) nodes.push(selMatch[1]);
+        nodes.push(<span key={`${keyPrefix}-sel-${k++}`} className="vsc-tok-selector">{selMatch[2]}</span>);
+        if (selMatch[3]) nodes.push(selMatch[3]);
+      } else {
+        nodes.push(chunk);
+      }
+      i = next;
+    } else {
+      // Inside CSS declaration block: property: value;
+      const nextClose = cssText.indexOf('}', i);
+      const nextSemi = cssText.indexOf(';', i);
+      const nextComment = cssText.indexOf('/*', i);
+      let declEnd = cssText.length;
+      if (nextClose !== -1) declEnd = Math.min(declEnd, nextClose);
+      if (nextSemi !== -1) declEnd = Math.min(declEnd, nextSemi + 1);
+      if (nextComment !== -1) declEnd = Math.min(declEnd, nextComment);
+
+      const chunk = cssText.slice(i, declEnd);
+      const colonIdx = chunk.indexOf(':');
+      if (colonIdx !== -1) {
+        const propPart = chunk.slice(0, colonIdx);
+        const valPart = chunk.slice(colonIdx + 1);
+        const propMatch = /^(\s*)([a-zA-Z-]+)(\s*)$/.exec(propPart);
+        if (propMatch) {
+          if (propMatch[1]) nodes.push(propMatch[1]);
+          nodes.push(<span key={`${keyPrefix}-p-${k++}`} className="vsc-tok-attr">{propMatch[2]}</span>);
+          if (propMatch[3]) nodes.push(propMatch[3]);
+        } else {
+          nodes.push(propPart);
+        }
+        nodes.push(<span key={`${keyPrefix}-col-${k++}`} className="vsc-tok-punct">:</span>);
+        nodes.push(...highlightCssValue(valPart, `${keyPrefix}-v-${k++}`));
+      } else {
+        nodes.push(chunk);
+      }
+      i = declEnd;
+    }
+  }
+
+  return nodes;
+}
+
+function highlightHtmlTag(tagText, keyPrefix) {
+  // Matches <, </, <!doctype, tagName, attributes, > or />
+  const m = /^(<\/?|<!)([A-Za-z0-9-]+)([\s\S]*?)(\/?>)$/.exec(tagText);
+  if (!m) return <span key={keyPrefix} className="vsc-tok-tag">{tagText}</span>;
+
+  const [, openBracket, tagName, attrSection, closeBracket] = m;
+  const nodes = [
+    <span key={`${keyPrefix}-ob`} className="vsc-tok-punct">{openBracket}</span>,
+    <span key={`${keyPrefix}-tn`} className="vsc-tok-tag">{tagName}</span>
+  ];
+
+  if (attrSection) {
+    const attrRe = /([a-zA-Z_:][-a-zA-Z0-9_:.]*)(\s*=\s*)("[^"]*"|'[^']*'|[^\s"'>]+)/g;
+    let last = 0;
+    let am;
+    while ((am = attrRe.exec(attrSection)) !== null) {
+      if (am.index > last) nodes.push(attrSection.slice(last, am.index));
+      const [, attrName, eq, attrVal] = am;
+      nodes.push(<span key={`${keyPrefix}-an-${am.index}`} className="vsc-tok-attr">{attrName}</span>);
+      nodes.push(<span key={`${keyPrefix}-eq-${am.index}`} className="vsc-tok-punct">{eq}</span>);
+      nodes.push(<span key={`${keyPrefix}-av-${am.index}`} className="vsc-tok-string">{attrVal}</span>);
+      last = am.index + am[0].length;
+    }
+    if (last < attrSection.length) {
+      // e.g. `html` inside `<!doctype html>`
+      nodes.push(<span key={`${keyPrefix}-rem`} className="vsc-tok-attr">{attrSection.slice(last)}</span>);
+    }
+  }
+
+  nodes.push(<span key={`${keyPrefix}-cb`} className="vsc-tok-punct">{closeBracket}</span>);
+  return nodes;
+}
+
+function highlightHtmlCss(code) {
+  const nodes = [];
+  const tokenRe = /(<!--[\s\S]*?-->)|(<style\b[^>]*>)([\s\S]*?)(<\/style>)|(<\/?[A-Za-z!][^>]*>)/gi;
+  let last = 0;
+  let m;
+  let idx = 0;
+
+  while ((m = tokenRe.exec(code)) !== null) {
+    if (m.index > last) {
+      nodes.push(code.slice(last, m.index));
+    }
+    const [full, comment, styleOpen, styleBody, styleClose, tag] = m;
+    if (comment) {
+      nodes.push(<span key={`hc-${idx++}`} className="vsc-tok-comment">{full}</span>);
+    } else if (styleOpen) {
+      nodes.push(...highlightHtmlTag(styleOpen, `so-${idx++}`));
+      nodes.push(...highlightCssBlock(styleBody, `sb-${idx++}`));
+      nodes.push(...highlightHtmlTag(styleClose, `sc-${idx++}`));
+    } else if (tag) {
+      const tagNodes = highlightHtmlTag(tag, `tg-${idx++}`);
+      if (Array.isArray(tagNodes)) nodes.push(...tagNodes);
+      else nodes.push(tagNodes);
+    }
+    last = m.index + full.length;
+  }
+
+  if (last < code.length) {
+    nodes.push(code.slice(last));
+  }
+
+  return nodes;
+}
+
+function getFileIconClass(langName) {
+  if (langName === 'PHP') return 'vsc-file-ico is-php';
+  if (langName === 'JavaScript') return 'vsc-file-ico is-js';
+  if (langName === 'HTML') return 'vsc-file-ico is-html';
+  return 'vsc-file-ico is-dart';
 }
 
 export const VSCodeApp = ({ initialFileId = 'tatagih-analyzer' }) => {
@@ -335,8 +527,38 @@ export const VSCodeApp = ({ initialFileId = 'tatagih-analyzer' }) => {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [copied, setCopied] = useState(false);
   const [playgroundCode, setPlaygroundCode] = useState(PLAYGROUND_DEFAULT);
+  const pgHighlightRef = useRef(null);
+  const pgGutterRef = useRef(null);
 
   const activeFile = allFiles[activeFileId] || allFiles['tatagih-analyzer'];
+
+  const highlightedPlayground = useMemo(() => highlightHtmlCss(playgroundCode), [playgroundCode]);
+  const playgroundLineCount = useMemo(() => playgroundCode.split('\n').length, [playgroundCode]);
+
+  const handlePlaygroundScroll = (e) => {
+    const { scrollTop, scrollLeft } = e.target;
+    if (pgHighlightRef.current) {
+      pgHighlightRef.current.scrollTop = scrollTop;
+      pgHighlightRef.current.scrollLeft = scrollLeft;
+    }
+    if (pgGutterRef.current) {
+      pgGutterRef.current.scrollTop = scrollTop;
+    }
+  };
+
+  const handlePlaygroundKeyDown = (e) => {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      const target = e.target;
+      const start = target.selectionStart;
+      const end = target.selectionEnd;
+      const next = `${playgroundCode.slice(0, start)}  ${playgroundCode.slice(end)}`;
+      setPlaygroundCode(next);
+      requestAnimationFrame(() => {
+        target.selectionStart = target.selectionEnd = start + 2;
+      });
+    }
+  };
 
   const handleOpenFile = (fileId) => {
     playClickSound();
@@ -435,7 +657,7 @@ export const VSCodeApp = ({ initialFileId = 'tatagih-analyzer' }) => {
                             className={`vsc-file-btn ${activeFileId === file.id ? 'is-active' : ''}`}
                             onClick={() => handleOpenFile(file.id)}
                           >
-                            <FileCode2 size={14} className="vsc-file-ico" />
+                            <FileCode2 size={14} className={getFileIconClass(file.lang)} />
                             <span>{file.name}</span>
                           </button>
                         ))}
@@ -467,7 +689,7 @@ export const VSCodeApp = ({ initialFileId = 'tatagih-analyzer' }) => {
                     onClick={() => handleOpenFile(tabId)}
                     onKeyDown={(e) => { if (e.key === 'Enter') handleOpenFile(tabId); }}
                   >
-                    <FileCode2 size={13} className="vsc-file-ico" />
+                    <FileCode2 size={13} className={getFileIconClass(file.lang)} />
                     <span>{file.name}</span>
                     {openTabs.length > 1 && (
                       <button
@@ -525,12 +747,29 @@ export const VSCodeApp = ({ initialFileId = 'tatagih-analyzer' }) => {
             <div className="vsc-playground">
               <div className="vsc-pg-editor">
                 <div className="vsc-pg-label">HTML / CSS Editor</div>
-                <textarea
-                  className="vsc-pg-textarea selectable"
-                  value={playgroundCode}
-                  onChange={(e) => setPlaygroundCode(e.target.value)}
-                  spellCheck={false}
-                />
+                <div className="vsc-pg-codewrap">
+                  <div ref={pgGutterRef} className="vsc-pg-gutter" aria-hidden="true">
+                    {Array.from({ length: playgroundLineCount }, (_, idx) => (
+                      <div key={idx} className="vsc-pg-ln">{idx + 1}</div>
+                    ))}
+                  </div>
+                  <div className="vsc-pg-surface">
+                    <pre ref={pgHighlightRef} className="vsc-pg-highlight" aria-hidden="true">
+                      <code>{highlightedPlayground}{'\n'}</code>
+                    </pre>
+                    <textarea
+                      className="vsc-pg-textarea selectable"
+                      value={playgroundCode}
+                      onChange={(e) => setPlaygroundCode(e.target.value)}
+                      onScroll={handlePlaygroundScroll}
+                      onKeyDown={handlePlaygroundKeyDown}
+                      spellCheck={false}
+                      autoCapitalize="off"
+                      autoComplete="off"
+                      autoCorrect="off"
+                    />
+                  </div>
+                </div>
               </div>
               <div className="vsc-pg-preview">
                 <div className="vsc-pg-label">{t('Pratinjau Langsung', 'Live Preview')}</div>

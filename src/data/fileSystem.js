@@ -1258,14 +1258,14 @@ export const DESKTOP_ITEMS = [
     icon: "computer"
   },
   {
-    id: "final_final_v3_exe",
-    name: "final_final_v3.exe",
+    id: "virus_do_not_open_exe",
+    name: "VIRUS_DO_NOT_OPEN.exe",
     type: "app",
-    app: "final_version",
-    icon: "notepad",
+    app: "virus_prank",
+    icon: "virus",
     fileType: "Application",
-    size: "4.2 MB",
-    description: "Versi final yang sebenarnya... atau bukan?"
+    size: "666 KB",
+    description: "Serius, jangan diklik. Bukan virus sungguhan... atau iya?"
   },
   {
     id: "file_explorer",

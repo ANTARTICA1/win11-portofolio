@@ -89,12 +89,12 @@ export const Desktop = ({
       });
     } else if (item.app === 'pdf_viewer' || item.app === 'recruiter' || item.id === 'curriculum_vitae') {
       onLaunchApp('recruiter');
-    } else if (item.app === 'final_version' || item.id === 'final_final_v3_exe' || (item.name && item.name.toLowerCase().includes('final_final'))) {
+    } else if (item.app === 'virus_prank' || item.id === 'virus_do_not_open_exe' || (item.name && item.name.toLowerCase().includes('virus'))) {
       onLaunchApp('bsod', {
-        stopCode: 'VERSION_CONFUSION',
-        headline: 'Which final version is actually final?',
-        whatFailed: 'FINAL_FINAL_V3.EXE',
-        desc: 'Sistem mengalami kebingungan identitas versi berkas yang tidak berujung.'
+        stopCode: 'CURIOSITY_KILLED_THE_PC',
+        headline: 'Sudah dibilang JANGAN DIBUKA, eh tetap aja diklik.',
+        whatFailed: 'VIRUS_DO_NOT_OPEN.EXE',
+        desc: 'Selamat! Rasa penasaran Anda resmi mengalahkan akal sehat. Tenang, perangkat Anda 100% aman — ini cuma simulasi BSOD buatan Agung Krisna buat mengetes seberapa patuh pengunjung terhadap peringatan.'
       });
       return;
     } else if (item.app === 'explorer') {

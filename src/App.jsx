@@ -1061,12 +1061,12 @@ export function App() {
               else if (cmd === 'store' || cmd === 'ms-store' || cmd === 'market' || cmd === 'katalog') launchApp('ms-store');
               else if (cmd === 'visiondeck' || cmd === 'motto' || cmd === 'deck' || cmd === 'manifesto') launchApp('ms-store');
               else if (cmd === 'onlyus') launchApp('chrome', { projectId: 'onlyus' });
-              else if (cmd.toLowerCase().includes('final_final')) {
+              else if (cmd.toLowerCase().includes('virus')) {
                 launchApp('bsod', {
-                  stopCode: 'VERSION_CONFUSION',
-                  headline: 'Which final version is actually final?',
-                  whatFailed: 'FINAL_FINAL_V3.EXE',
-                  desc: 'Sistem mengalami kebingungan identitas versi berkas yang tidak berujung.'
+                  stopCode: 'CURIOSITY_KILLED_THE_PC',
+                  headline: 'Sudah dibilang JANGAN DIBUKA, eh tetap aja diklik.',
+                  whatFailed: 'VIRUS_DO_NOT_OPEN.EXE',
+                  desc: 'Selamat! Rasa penasaran Anda resmi mengalahkan akal sehat. Tenang, perangkat Anda 100% aman — ini cuma simulasi BSOD buatan Agung Krisna buat mengetes seberapa patuh pengunjung terhadap peringatan.'
                 });
               }
               else if (cmd.toLowerCase().includes('rm -rf') || cmd.toLowerCase().includes('sudo rm') || cmd.toLowerCase().includes('del /f /s /q')) {
@@ -1099,6 +1099,7 @@ export function App() {
               setBsodData(null);
             }}
             onOpenRecruiter={() => launchApp('recruiter')}
+            onOpenMail={() => launchApp('mail', { template: 'direct' })}
             errorData={bsodData}
           />
         </Suspense>

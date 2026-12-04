@@ -92,7 +92,7 @@ export const FileExplorerApp = ({ initialPath = 'This PC', onOpenFile, onOpenFol
     if (currentPath === 'Downloads') {
       return [
         { name: 'Agung_Krisna_Resume.pdf', type: 'file', extension: 'pdf', size: '240 KB' },
-        { name: 'final_final_v3.exe', type: 'executable', extension: 'exe', size: '4.2 MB', description: 'Aplikasi versi final... yakin sudah final?' },
+        { name: 'VIRUS_DO_NOT_OPEN.exe', type: 'executable', extension: 'exe', size: '666 KB', description: 'Sudah dibilang jangan dibuka.' },
         { name: 'temuin_mobile_v1.apk', type: 'file', extension: 'apk', size: '18.2 MB' },
         {
           name: 'memo_asisten_jadul.txt',
@@ -401,13 +401,13 @@ Petunjuk Scavenger Hunt Lainnya:
       if (onLaunchApp) onLaunchApp('settings', { tab: 'system' });
       return;
     }
-    if (item.name === 'final_final_v3.exe' || (item.name && item.name.toLowerCase().includes('final_final'))) {
+    if (item.name === 'VIRUS_DO_NOT_OPEN.exe' || (item.name && item.name.toLowerCase().includes('virus'))) {
       if (onLaunchApp) {
         onLaunchApp('bsod', {
-          stopCode: 'VERSION_CONFUSION',
-          headline: 'Which final version is actually final?',
-          whatFailed: 'FINAL_FINAL_V3.EXE',
-          desc: 'Sistem mengalami kebingungan identitas versi berkas yang tidak berujung.'
+          stopCode: 'CURIOSITY_KILLED_THE_PC',
+          headline: 'Sudah dibilang JANGAN DIBUKA, eh tetap aja diklik.',
+          whatFailed: 'VIRUS_DO_NOT_OPEN.EXE',
+          desc: 'Selamat! Rasa penasaran Anda resmi mengalahkan akal sehat. Tenang, perangkat Anda 100% aman — ini cuma simulasi BSOD buatan Agung Krisna buat mengetes seberapa patuh pengunjung terhadap peringatan.'
         });
       }
       return;

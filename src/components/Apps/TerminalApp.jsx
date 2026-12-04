@@ -225,7 +225,7 @@ LinkedIn : ${INITIAL_USER.linkedin}
 09/29/2026  03:48 PM             2,150 biodata.txt
 09/29/2026  03:48 PM             1,890 skills.txt
 09/29/2026  03:48 PM           245,600 resume.pdf
-09/29/2026  03:52 PM         4,194,304 final_final_v3.exe
+09/29/2026  03:52 PM           681,984 VIRUS_DO_NOT_OPEN.exe
                5 File(s)      4,447,184 bytes
                5 Dir(s)  380,412,985,344 bytes free
 `;
@@ -344,18 +344,18 @@ Kernel panic: Bad decision detected.
         }
         break;
 
-      case 'final_final_v3.exe':
-      case './final_final_v3.exe':
-      case 'final_final_v3':
-      case 'start final_final_v3.exe':
-        output = `Menjalankan final_final_v3.exe...`;
+      case 'virus_do_not_open.exe':
+      case './virus_do_not_open.exe':
+      case 'virus':
+      case 'start virus_do_not_open.exe':
+        output = `Menjalankan VIRUS_DO_NOT_OPEN.exe... (padahal sudah diperingatkan!)`;
         if (onLaunchApp) {
           setTimeout(() => {
             onLaunchApp('bsod', {
-              stopCode: 'VERSION_CONFUSION',
-              headline: 'Which final version is actually final?',
-              whatFailed: 'FINAL_FINAL_V3.EXE',
-              desc: 'Sistem mengalami kebingungan identitas versi berkas yang tidak berujung.'
+              stopCode: 'CURIOSITY_KILLED_THE_PC',
+              headline: 'Sudah dibilang JANGAN DIBUKA, eh tetap aja diklik.',
+              whatFailed: 'VIRUS_DO_NOT_OPEN.EXE',
+              desc: 'Selamat! Rasa penasaran Anda resmi mengalahkan akal sehat. Tenang, perangkat Anda 100% aman — ini cuma simulasi BSOD buatan Agung Krisna buat mengetes seberapa patuh pengunjung terhadap peringatan.'
             });
           }, 400);
         }

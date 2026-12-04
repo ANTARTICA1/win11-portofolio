@@ -13,6 +13,7 @@ const ICON_MAP = {
   'ldplayer': '/icons/ldplayer.svg',
   'store': '/icons/store.png',
   'ms-store': '/icons/store.png',
+  'virus': '/icons/virus.svg',
   'xbox': '/icons/xbox.png',
   'todo': '/icons/todo.png',
   'calculator': '/icons/calculator.png',

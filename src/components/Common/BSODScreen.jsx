@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { playBSODSound, playStartupChime, playClickSound } from '../../utils/sound';
 import { INITIAL_USER } from '../../data/fileSystem';
 
-export const BSODScreen = ({ onClose, onOpenRecruiter, errorData = null }) => {
+export const BSODScreen = ({ onClose, onOpenRecruiter, onOpenMail, errorData = null }) => {
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
@@ -45,18 +45,15 @@ export const BSODScreen = ({ onClose, onOpenRecruiter, errorData = null }) => {
   );
   const desc = errorData?.desc || 'Kami baru saja mengumpulkan bukti portofolio yang luar biasa. Sistem ini akan otomatis membuka jalur komunikasi agar Anda tidak melewatkan kandidat terbaik.';
   
-  const progressText = errorData?.stopCode === 'VERSION_CONFUSION'
-    ? `${progress}% mencari file final_final_v4_beneran_final.exe...`
+  const progressText = errorData?.stopCode === 'CURIOSITY_KILLED_THE_PC'
+    ? progress < 40
+      ? `${progress}% menyalin riwayat browser Anda... (bercanda, santai aja)`
+      : progress < 80
+      ? `${progress}% melapor ke Agung bahwa Anda hobi klik file mencurigakan...`
+      : `${progress}% selesai bercanda. Klik "Restart Windows" untuk kembali ke Desktop.`
     : errorData?.stopCode === 'BAD_DECISION'
     ? `${progress}% mengembalikan berkas root yang terhapus...`
     : `${progress}% selesai mengagumi portofolio...`;
-
-  // WhatsApp link with custom message
-  const waUrl = `https://wa.me/6282247846546?text=${encodeURIComponent(
-    errorData?.stopCode
-      ? `Halo Agung Krisna, saya memicu easter egg BSOD [${errorData.stopCode}] di Windows 11 Portfolio Anda!`
-      : 'Halo Agung Krisna, saya terkena BSOD (Recruiter Exception) di portfolio Anda dan tertarik untuk diskusi!'
-  )}`;
 
   return (
     <div
@@ -111,7 +108,7 @@ export const BSODScreen = ({ onClose, onOpenRecruiter, errorData = null }) => {
           <svg width="108" height="108" viewBox="0 0 24 24" fill="#000000">
             <path d="M2 2h8v8H2V2zm2 2v4h4V4H4zm10-2h8v8h-8V2zm2 2v4h4V4h-4zM2 14h8v8H2v-8zm2 2v4h4v-4H4zm8-2h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm4-4h2v2h-2v-2zm2 2h2v2h-2v-2zm-2 2h2v2h-2v-2zm2 2h2v2h-2v-2zm-4 0h2v2h-2v-2zm-6-2h2v2h-2v-2zm0-4h2v2h-2v-2z" />
           </svg>
-          <span style={{ fontSize: '9px', color: '#334155', fontWeight: 700, marginTop: '4px' }}>SCAN WA AGUNG</span>
+          <span style={{ fontSize: '9px', color: '#334155', fontWeight: 700, marginTop: '4px' }}>PORTOFOLIO AGUNG</span>
         </div>
 
         <div style={{ fontSize: 'clamp(12px, 1.1vw, 14.5px)', lineHeight: 1.6, opacity: 0.95 }}>
@@ -129,29 +126,33 @@ export const BSODScreen = ({ onClose, onOpenRecruiter, errorData = null }) => {
       </div>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
-        <a
-          href={waUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+        <button
+          type="button"
+          onClick={() => {
+            playClickSound();
+            onClose();
+            if (onOpenMail) onOpenMail();
+          }}
           style={{
-            backgroundColor: '#22c55e',
-            color: '#ffffff',
+            backgroundColor: '#ffffff',
+            color: '#005a9e',
+            border: 'none',
             padding: '12px 24px',
             borderRadius: '6px',
             fontSize: '13.5px',
-            fontWeight: 600,
-            textDecoration: 'none',
+            fontWeight: 700,
+            cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
+            boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
             transition: 'transform 0.1s'
           }}
           onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
           onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
         >
-          Hubungi via WhatsApp
-        </a>
+          Kirim Email ke Agung
+        </button>
 
         <button
           onClick={() => {

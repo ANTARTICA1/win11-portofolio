@@ -38,22 +38,11 @@ export const BSODScreen = ({ onClose, onOpenRecruiter, onOpenMail, errorData = n
     onClose();
   };
 
-  const stopCode = errorData?.stopCode || 'RECRUITER_IMPRESSED_EXCEPTION';
-  const whatFailed = errorData?.whatFailed || 'GUNGKRISNA_TOO_CREATIVE.SYS';
-  const headline = errorData?.headline || (
-    <>Perangkat Anda mengalami kendala fatal: <strong>Sangat butuh merekrut Agung Krisna sekarang juga.</strong></>
-  );
-  const desc = errorData?.desc || 'Kami baru saja mengumpulkan bukti portofolio yang luar biasa. Sistem ini akan otomatis membuka jalur komunikasi agar Anda tidak melewatkan kandidat terbaik.';
-  
-  const progressText = errorData?.stopCode === 'CURIOSITY_KILLED_THE_PC'
-    ? progress < 40
-      ? `${progress}% menyalin riwayat browser Anda... (bercanda, santai aja)`
-      : progress < 80
-      ? `${progress}% melapor ke Agung bahwa Anda hobi klik file mencurigakan...`
-      : `${progress}% selesai bercanda. Klik "Restart Windows" untuk kembali ke Desktop.`
-    : errorData?.stopCode === 'BAD_DECISION'
-    ? `${progress}% mengembalikan berkas root yang terhapus...`
-    : `${progress}% selesai mengagumi portofolio...`;
+  const stopCode = errorData?.stopCode || 'CRITICAL_PROCESS_DIED';
+  const whatFailed = errorData?.whatFailed || 'win11_portfolio.sys';
+  const headline = errorData?.headline || 'Your PC ran into a problem and needs to restart.';
+  const desc = errorData?.desc || "We're just collecting some error info, and then we'll restart for you.";
+  const progressText = `${progress}% complete`;
 
   return (
     <div
@@ -112,95 +101,59 @@ export const BSODScreen = ({ onClose, onOpenRecruiter, onOpenMail, errorData = n
         </div>
 
         <div style={{ fontSize: 'clamp(12px, 1.1vw, 14.5px)', lineHeight: 1.6, opacity: 0.95 }}>
-          <div>Untuk info lebih lanjut tentang crash luar biasa ini dan perbaikan segera:</div>
-          <div style={{ marginTop: '8px' }}>
-            Kunjungi: <span style={{ textDecoration: 'underline', fontWeight: 600 }}>https://portofolio.krisnaartha.my.id</span>
-          </div>
+          <div>For more information about this issue and possible fixes, visit</div>
           <div style={{ marginTop: '4px' }}>
-            Stop code: <strong style={{ color: '#fed7aa', letterSpacing: '0.5px' }}>{stopCode}</strong>
+            <span style={{ textDecoration: 'underline', fontWeight: 500 }}>https://portofolio.krisnaartha.my.id</span>
+          </div>
+          <div style={{ marginTop: '10px' }}>
+            Stop code: <strong style={{ letterSpacing: '0.4px' }}>{stopCode}</strong>
           </div>
           <div>
-            What failed: <strong style={{ color: '#fed7aa', letterSpacing: '0.5px' }}>{whatFailed}</strong>
+            What failed: <strong style={{ letterSpacing: '0.4px' }}>{whatFailed}</strong>
           </div>
         </div>
       </div>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
         <button
           type="button"
-          onClick={() => {
-            playClickSound();
-            onClose();
-            if (onOpenMail) onOpenMail();
-          }}
-          style={{
-            backgroundColor: '#ffffff',
-            color: '#005a9e',
-            border: 'none',
-            padding: '12px 24px',
-            borderRadius: '6px',
-            fontSize: '13.5px',
-            fontWeight: 700,
-            cursor: 'pointer',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '8px',
-            boxShadow: '0 4px 16px rgba(0,0,0,0.25)',
-            transition: 'transform 0.1s'
-          }}
-          onMouseEnter={(e) => e.currentTarget.style.transform = 'translateY(-2px)'}
-          onMouseLeave={(e) => e.currentTarget.style.transform = 'translateY(0)'}
-        >
-          Kirim Email ke Agung
-        </button>
-
-        <button
-          onClick={() => {
-            playClickSound();
-            onClose();
-            if (onOpenRecruiter) onOpenRecruiter();
-          }}
-          style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.2)',
-            color: '#ffffff',
-            border: '1px solid rgba(255, 255, 255, 0.4)',
-            padding: '12px 22px',
-            borderRadius: '6px',
-            fontSize: '13.5px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            transition: 'background-color 0.15s, transform 0.1s'
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.3)';
-            e.currentTarget.style.transform = 'translateY(-2px)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.2)';
-            e.currentTarget.style.transform = 'translateY(0)';
-          }}
-        >
-          Buka Resume & CV Agung
-        </button>
-
-        <button
           onClick={handleRestart}
           style={{
-            backgroundColor: 'transparent',
-            color: '#ffffff',
-            border: '1px solid rgba(255, 255, 255, 0.3)',
-            padding: '12px 20px',
-            borderRadius: '6px',
+            backgroundColor: '#ffffff',
+            color: '#0078d7',
+            border: 'none',
+            padding: '10px 22px',
+            borderRadius: '4px',
             fontSize: '13.5px',
-            fontWeight: 400,
-            cursor: 'pointer',
-            transition: 'background-color 0.15s'
+            fontWeight: 600,
+            cursor: 'pointer'
           }}
-          onMouseEnter={(e) => e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.1)'}
-          onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
         >
           Restart Windows (Esc)
         </button>
+
+        {onOpenRecruiter && (
+          <button
+            type="button"
+            onClick={() => {
+              playClickSound();
+              onClose();
+              onOpenRecruiter();
+            }}
+            style={{
+              backgroundColor: 'transparent',
+              color: '#ffffff',
+              border: '1px solid rgba(255, 255, 255, 0.45)',
+              padding: '10px 20px',
+              borderRadius: '4px',
+              fontSize: '13.5px',
+              fontWeight: 500,
+              cursor: 'pointer'
+            }}
+          >
+            Buka CV
+          </button>
+        )}
       </div>
     </div>
   );

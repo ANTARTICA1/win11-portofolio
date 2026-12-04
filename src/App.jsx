@@ -1063,10 +1063,10 @@ export function App() {
               else if (cmd === 'onlyus') launchApp('chrome', { projectId: 'onlyus' });
               else if (cmd.toLowerCase().includes('virus')) {
                 launchApp('bsod', {
-                  stopCode: 'CURIOSITY_KILLED_THE_PC',
-                  headline: 'Sudah dibilang JANGAN DIBUKA, eh tetap aja diklik.',
-                  whatFailed: 'VIRUS_DO_NOT_OPEN.EXE',
-                  desc: 'Selamat! Rasa penasaran Anda resmi mengalahkan akal sehat. Tenang, perangkat Anda 100% aman — ini cuma simulasi BSOD buatan Agung Krisna buat mengetes seberapa patuh pengunjung terhadap peringatan.'
+                  stopCode: 'USER_IGNORED_WARNING',
+                  headline: 'Your PC ran into a problem because you opened a file literally named VIRUS_DO_NOT_OPEN.exe.',
+                  whatFailed: 'trust_issues.sys',
+                  desc: "We're just collecting some error info, and then you can pretend this never happened."
                 });
               }
               else if (cmd.toLowerCase().includes('rm -rf') || cmd.toLowerCase().includes('sudo rm') || cmd.toLowerCase().includes('del /f /s /q')) {

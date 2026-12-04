@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   Files,
   ChevronRight,
@@ -10,13 +10,316 @@ import {
   Play,
   RotateCcw,
   PanelLeft,
-  Info
+  Info,
+  Terminal,
+  Smartphone,
+  Monitor,
+  Sparkles
 } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { playClickSound } from '../../utils/sound';
 import './VSCodeApp.css';
 
-const PLAYGROUND_DEFAULT = `<!doctype html>
+const PLAYGROUND_PRESETS = [
+  {
+    id: 'particles',
+    labelId: 'Kanvas Partikel',
+    labelEn: 'Particle Canvas',
+    code: `<!doctype html>
+<html>
+<head>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #0d1117;
+      font-family: "Segoe UI", sans-serif;
+    }
+    canvas { display: block; }
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      color: #e6edf3;
+      font-size: 12px;
+      background: rgba(22, 27, 34, 0.8);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 8px 12px;
+      border-radius: 6px;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="hud">Gerakkan mouse & klik untuk efek partikel</div>
+  <canvas id="c"></canvas>
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0, dots = [];
+    const mouse = { x: -999, y: -999 };
+    function init() {
+      w = canvas.width = Math.max(innerWidth, 300);
+      h = canvas.height = Math.max(innerHeight, 300);
+      if (dots.length === 0) {
+        dots = Array.from({ length: 48 }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 1.4,
+          vy: (Math.random() - 0.5) * 1.4
+        }));
+      }
+    }
+    init();
+    addEventListener('resize', init);
+    addEventListener('mousemove', e => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    });
+    addEventListener('click', e => {
+      for (let i = 0; i < 6; i++) {
+        dots.push({
+          x: e.clientX,
+          y: e.clientY,
+          vx: (Math.random() - 0.5) * 4,
+          vy: (Math.random() - 0.5) * 4
+        });
+      }
+      if (dots.length > 90) dots.splice(0, 6);
+      console.log('Total partikel:', dots.length);
+    });
+
+    function loop() {
+      ctx.fillStyle = 'rgba(13, 17, 23, 0.28)';
+      ctx.fillRect(0, 0, w, h);
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        d.x += d.vx; d.y += d.vy;
+        if (d.x < 0 || d.x > w) d.vx *= -1;
+        if (d.y < 0 || d.y > h) d.vy *= -1;
+        const dx = mouse.x - d.x;
+        const dy = mouse.y - d.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 130) {
+          ctx.strokeStyle = 'rgba(56, 189, 248, ' + (1 - dist / 130) + ')';
+          ctx.beginPath();
+          ctx.moveTo(d.x, d.y);
+          ctx.lineTo(mouse.x, mouse.y);
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, 2.4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+  </script>
+</body>
+</html>`
+  },
+  {
+    id: 'synth',
+    labelId: 'Mini Synth Pad',
+    labelEn: 'Mini Synth Pad',
+    code: `<!doctype html>
+<html>
+<head>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #14171f;
+      color: #f3f4f6;
+      font-family: "Segoe UI", sans-serif;
+    }
+    .wrap { text-align: center; }
+    h3 { margin: 0 0 6px; font-size: 16px; }
+    p { margin: 0 0 16px; font-size: 12px; color: #9ca3af; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 86px);
+      gap: 10px;
+    }
+    .pad {
+      height: 76px;
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 8px;
+      background: #1f2430;
+      color: #f8fafc;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s, background 0.12s;
+    }
+    .pad:active, .pad.hit {
+      transform: scale(0.94);
+      background: #0078d4;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h3>Web Audio Synth Pad</h3>
+    <p>Klik tombol atau tekan keyboard A S D F G H</p>
+    <div class="grid" id="pads"></div>
+  </div>
+  <script>
+    const notes = [
+      { key: 'a', label: 'C4', freq: 261.6 },
+      { key: 's', label: 'D4', freq: 293.7 },
+      { key: 'd', label: 'E4', freq: 329.6 },
+      { key: 'f', label: 'G4', freq: 392.0 },
+      { key: 'g', label: 'A4', freq: 440.0 },
+      { key: 'h', label: 'C5', freq: 523.3 }
+    ];
+    let audioCtx = null;
+    function playNote(note, el) {
+      if (!audioCtx) audioCtx = new AudioContext();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.value = note.freq;
+      gain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.35);
+      el.classList.add('hit');
+      setTimeout(() => el.classList.remove('hit'), 140);
+      console.log('Play:', note.label, note.freq + 'Hz');
+    }
+
+    const box = document.getElementById('pads');
+    notes.forEach(n => {
+      const btn = document.createElement('button');
+      btn.className = 'pad';
+      btn.id = 'pad-' + n.key;
+      btn.textContent = n.label + ' (' + n.key.toUpperCase() + ')';
+      btn.onclick = () => playNote(n, btn);
+      box.appendChild(btn);
+    });
+
+    addEventListener('keydown', e => {
+      const n = notes.find(x => x.key === e.key.toLowerCase());
+      if (n) playNote(n, document.getElementById('pad-' + n.key));
+    });
+  </script>
+</body>
+</html>`
+  },
+  {
+    id: 'stopwatch',
+    labelId: 'Stopwatch',
+    labelEn: 'Stopwatch',
+    code: `<!doctype html>
+<html>
+<head>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #14171f;
+      color: #f3f4f6;
+      font-family: "Segoe UI", sans-serif;
+    }
+    .panel { text-align: center; width: 260px; }
+    .time {
+      font-family: Consolas, monospace;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+      color: #38bdf8;
+    }
+    .row { display: flex; gap: 8px; justify-content: center; }
+    button {
+      padding: 8px 14px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.14);
+      background: #1f2430;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary { background: #0078d4; border-color: #0078d4; }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      color: #9ca3af;
+      max-height: 110px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <div class="time" id="disp">00:00.00</div>
+    <div class="row">
+      <button class="primary" id="toggle">Start</button>
+      <button id="lap">Lap</button>
+      <button id="reset">Reset</button>
+    </div>
+    <ul id="laps"></ul>
+  </div>
+  <script>
+    let ms = 0, timer = null;
+    const disp = document.getElementById('disp');
+    const toggle = document.getElementById('toggle');
+    const laps = document.getElementById('laps');
+
+    function fmt(t) {
+      const m = String(Math.floor(t / 60000)).padStart(2, '0');
+      const s = String(Math.floor((t % 60000) / 1000)).padStart(2, '0');
+      const c = String(Math.floor((t % 1000) / 10)).padStart(2, '0');
+      return m + ':' + s + '.' + c;
+    }
+
+    toggle.onclick = () => {
+      if (timer) {
+        clearInterval(timer); timer = null;
+        toggle.textContent = 'Start';
+      } else {
+        const start = Date.now() - ms;
+        timer = setInterval(() => {
+          ms = Date.now() - start;
+          disp.textContent = fmt(ms);
+        }, 30);
+        toggle.textContent = 'Pause';
+      }
+    };
+    document.getElementById('lap').onclick = () => {
+      if (!ms) return;
+      const li = document.createElement('li');
+      li.textContent = 'Lap ' + (laps.children.length + 1) + ' — ' + fmt(ms);
+      laps.prepend(li);
+      console.log(li.textContent);
+    };
+    document.getElementById('reset').onclick = () => {
+      clearInterval(timer); timer = null; ms = 0;
+      disp.textContent = '00:00.00';
+      toggle.textContent = 'Start';
+      laps.innerHTML = '';
+    };
+  </script>
+</body>
+</html>`
+  },
+  {
+    id: 'card',
+    labelId: 'Kartu',
+    labelEn: 'Card',
+    code: `<!doctype html>
 <html>
 <head>
   <style>
@@ -35,10 +338,10 @@ const PLAYGROUND_DEFAULT = `<!doctype html>
       background: #1e2430;
       border: 1px solid rgba(255,255,255,0.12);
       text-align: center;
-      max-width: 300px;
+      max-width: 280px;
     }
     h3 { margin: 0 0 8px; font-size: 18px; }
-    p { margin: 0 0 14px; font-size: 13px; color: #9ca3af; }
+    p { margin: 0 0 16px; font-size: 13px; color: #9ca3af; }
     button {
       padding: 8px 16px;
       border: none;
@@ -53,11 +356,41 @@ const PLAYGROUND_DEFAULT = `<!doctype html>
 <body>
   <div class="card">
     <h3>Live Playground</h3>
-    <p>Edit HTML/CSS di sebelah kiri lalu lihat hasilnya langsung di sini.</p>
-    <button onclick="this.textContent='Clicked!'">Test Interaksi</button>
+    <p>Edit HTML, CSS, atau JS di kiri lalu lihat hasilnya langsung.</p>
+    <button id="btn">Klik: 0</button>
   </div>
+  <script>
+    let count = 0;
+    const btn = document.getElementById('btn');
+    btn.onclick = () => {
+      count++;
+      btn.textContent = 'Klik: ' + count;
+      console.log('Tombol diklik:', count);
+    };
+  </script>
 </body>
-</html>`;
+</html>`
+  }
+];
+
+const PLAYGROUND_DEFAULT = PLAYGROUND_PRESETS[0].code;
+
+const CONSOLE_BRIDGE_SCRIPT = `<script>
+(function(){
+  const post = (type, args) => {
+    try {
+      parent.postMessage({
+        __vscPgLog: true,
+        type,
+        text: args.map(a => typeof a === 'object' ? JSON.stringify(a) : String(a)).join(' ')
+      }, '*');
+    } catch {}
+  };
+  const origLog = console.log;
+  console.log = function(...args) { post('log', args); origLog.apply(console, args); };
+  window.addEventListener('error', (e) => post('error', [e.message]));
+})();
+</script>`;
 
 const CODE_PROJECTS = [
   {
@@ -462,9 +795,47 @@ function highlightHtmlTag(tagText, keyPrefix) {
   return nodes;
 }
 
+function highlightJsBlock(jsText, keyPrefix) {
+  const nodes = [];
+  const re = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|('(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_$][A-Za-z0-9_$]*\b)(?=\s*\()|(\b[A-Za-z_$][A-Za-z0-9_$]*\b)|([{}()])/g;
+  let last = 0;
+  let m;
+  let k = 0;
+  while ((m = re.exec(jsText)) !== null) {
+    if (m.index > last) nodes.push(jsText.slice(last, m.index));
+    const [full, comment, str, num, fnCall, ident, brace] = m;
+    if (comment) {
+      nodes.push(<span key={`${keyPrefix}-c-${k++}`} className="vsc-tok-comment">{full}</span>);
+    } else if (str) {
+      nodes.push(<span key={`${keyPrefix}-s-${k++}`} className="vsc-tok-string">{full}</span>);
+    } else if (num) {
+      nodes.push(<span key={`${keyPrefix}-n-${k++}`} className="vsc-tok-number">{full}</span>);
+    } else if (fnCall) {
+      if (KEYWORDS.has(fnCall)) {
+        nodes.push(<span key={`${keyPrefix}-kw-${k++}`} className="vsc-tok-keyword">{full}</span>);
+      } else {
+        nodes.push(<span key={`${keyPrefix}-fn-${k++}`} className="vsc-tok-fn">{full}</span>);
+      }
+    } else if (ident) {
+      if (KEYWORDS.has(ident)) {
+        nodes.push(<span key={`${keyPrefix}-kw-${k++}`} className="vsc-tok-keyword">{full}</span>);
+      } else if (/^[A-Z]/.test(ident)) {
+        nodes.push(<span key={`${keyPrefix}-ty-${k++}`} className="vsc-tok-type">{full}</span>);
+      } else {
+        nodes.push(full);
+      }
+    } else if (brace) {
+      nodes.push(<span key={`${keyPrefix}-br-${k++}`} className="vsc-tok-brace">{full}</span>);
+    }
+    last = m.index + full.length;
+  }
+  if (last < jsText.length) nodes.push(jsText.slice(last));
+  return nodes;
+}
+
 function highlightHtmlCss(code) {
   const nodes = [];
-  const tokenRe = /(<!--[\s\S]*?-->)|(<style\b[^>]*>)([\s\S]*?)(<\/style>)|(<\/?[A-Za-z!][^>]*>)/gi;
+  const tokenRe = /(<!--[\s\S]*?-->)|(<style\b[^>]*>)([\s\S]*?)(<\/style>)|(<script\b[^>]*>)([\s\S]*?)(<\/script>)|(<\/?[A-Za-z!][^>]*>)/gi;
   let last = 0;
   let m;
   let idx = 0;
@@ -473,13 +844,17 @@ function highlightHtmlCss(code) {
     if (m.index > last) {
       nodes.push(code.slice(last, m.index));
     }
-    const [full, comment, styleOpen, styleBody, styleClose, tag] = m;
+    const [full, comment, styleOpen, styleBody, styleClose, scriptOpen, scriptBody, scriptClose, tag] = m;
     if (comment) {
       nodes.push(<span key={`hc-${idx++}`} className="vsc-tok-comment">{full}</span>);
     } else if (styleOpen) {
       nodes.push(...highlightHtmlTag(styleOpen, `so-${idx++}`));
       nodes.push(...highlightCssBlock(styleBody, `sb-${idx++}`));
       nodes.push(...highlightHtmlTag(styleClose, `sc-${idx++}`));
+    } else if (scriptOpen) {
+      nodes.push(...highlightHtmlTag(scriptOpen, `jo-${idx++}`));
+      nodes.push(...highlightJsBlock(scriptBody, `jb-${idx++}`));
+      nodes.push(...highlightHtmlTag(scriptClose, `jc-${idx++}`));
     } else if (tag) {
       const tagNodes = highlightHtmlTag(tag, `tg-${idx++}`);
       if (Array.isArray(tagNodes)) nodes.push(...tagNodes);
@@ -502,7 +877,7 @@ function getFileIconClass(langName) {
   return 'vsc-file-ico is-dart';
 }
 
-export const VSCodeApp = ({ initialFileId = 'tatagih-analyzer' }) => {
+export const VSCodeApp = ({ initialFileId = 'playground-html' }) => {
   const { lang, t } = useLanguage();
   const [expandedFolders, setExpandedFolders] = useState(() => ({
     tatagih: true,
@@ -522,18 +897,66 @@ export const VSCodeApp = ({ initialFileId = 'tatagih-analyzer' }) => {
     return map;
   }, []);
 
-  const [activeFileId, setActiveFileId] = useState(() => (allFiles[initialFileId] ? initialFileId : 'tatagih-analyzer'));
-  const [openTabs, setOpenTabs] = useState(() => [allFiles[initialFileId] ? initialFileId : 'tatagih-analyzer', 'playground-html']);
+  const startId = allFiles[initialFileId] ? initialFileId : 'playground-html';
+  const [activeFileId, setActiveFileId] = useState(startId);
+  const [openTabs, setOpenTabs] = useState(() => (
+    startId === 'playground-html'
+      ? ['playground-html', 'tatagih-analyzer']
+      : [startId, 'playground-html']
+  ));
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [copied, setCopied] = useState(false);
+  const [activePresetId, setActivePresetId] = useState(PLAYGROUND_PRESETS[0].id);
   const [playgroundCode, setPlaygroundCode] = useState(PLAYGROUND_DEFAULT);
+  const [previewViewport, setPreviewViewport] = useState('desktop'); // 'desktop' | 'mobile'
+  const [consoleOpen, setConsoleOpen] = useState(false);
+  const [consoleLogs, setConsoleLogs] = useState([]);
+  const [cursorPos, setCursorPos] = useState({ line: 1, col: 1 });
   const pgHighlightRef = useRef(null);
   const pgGutterRef = useRef(null);
 
-  const activeFile = allFiles[activeFileId] || allFiles['tatagih-analyzer'];
+  const activeFile = allFiles[activeFileId] || allFiles['playground-html'];
 
   const highlightedPlayground = useMemo(() => highlightHtmlCss(playgroundCode), [playgroundCode]);
   const playgroundLineCount = useMemo(() => playgroundCode.split('\n').length, [playgroundCode]);
+
+  const sandboxSrcDoc = useMemo(() => {
+    if (playgroundCode.includes('<head>')) {
+      return playgroundCode.replace('<head>', `<head>${CONSOLE_BRIDGE_SCRIPT}`);
+    }
+    return `${CONSOLE_BRIDGE_SCRIPT}${playgroundCode}`;
+  }, [playgroundCode]);
+
+  useEffect(() => {
+    const onMsg = (e) => {
+      if (e.data && e.data.__vscPgLog) {
+        setConsoleLogs((prev) => [...prev.slice(-24), {
+          id: `${Date.now()}-${Math.random()}`,
+          type: e.data.type,
+          text: e.data.text
+        }]);
+      }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, []);
+
+  const updateCursorFromTarget = (target) => {
+    const pos = target.selectionStart || 0;
+    const before = target.value.slice(0, pos);
+    const lines = before.split('\n');
+    setCursorPos({ line: lines.length, col: lines[lines.length - 1].length + 1 });
+  };
+
+  const handleSelectPreset = (presetId) => {
+    const preset = PLAYGROUND_PRESETS.find((p) => p.id === presetId);
+    if (!preset) return;
+    playClickSound();
+    setActivePresetId(preset.id);
+    setPlaygroundCode(preset.code);
+    setConsoleLogs([]);
+    setCursorPos({ line: 1, col: 1 });
+  };
 
   const handlePlaygroundScroll = (e) => {
     const { scrollTop, scrollLeft } = e.target;
@@ -711,7 +1134,12 @@ export const VSCodeApp = ({ initialFileId = 'tatagih-analyzer' }) => {
                 <button
                   type="button"
                   className="vsc-mini-btn"
-                  onClick={() => { playClickSound(); setPlaygroundCode(PLAYGROUND_DEFAULT); }}
+                  onClick={() => {
+                    playClickSound();
+                    const preset = PLAYGROUND_PRESETS.find((p) => p.id === activePresetId) || PLAYGROUND_PRESETS[0];
+                    setPlaygroundCode(preset.code);
+                    setConsoleLogs([]);
+                  }}
                   title={t('Reset kode playground', 'Reset playground code')}
                 >
                   <RotateCcw size={13} />
@@ -746,39 +1174,123 @@ export const VSCodeApp = ({ initialFileId = 'tatagih-analyzer' }) => {
           {activeFile.isPlayground ? (
             <div className="vsc-playground">
               <div className="vsc-pg-editor">
-                <div className="vsc-pg-label">HTML / CSS Editor</div>
+                <div className="vsc-pg-label">
+                  <div className="vsc-pg-presets">
+                    <Sparkles size={11} className="vsc-pg-spark" />
+                    {PLAYGROUND_PRESETS.map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        className={`vsc-pg-preset-btn ${activePresetId === preset.id ? 'is-active' : ''}`}
+                        onClick={() => handleSelectPreset(preset.id)}
+                      >
+                        {lang === 'en' ? preset.labelEn : preset.labelId}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <div className="vsc-pg-codewrap">
                   <div ref={pgGutterRef} className="vsc-pg-gutter" aria-hidden="true">
                     {Array.from({ length: playgroundLineCount }, (_, idx) => (
-                      <div key={idx} className="vsc-pg-ln">{idx + 1}</div>
+                      <div
+                        key={idx}
+                        className={`vsc-pg-ln ${cursorPos.line === idx + 1 ? 'is-current' : ''}`}
+                      >
+                        {idx + 1}
+                      </div>
                     ))}
                   </div>
                   <div className="vsc-pg-surface">
                     <pre ref={pgHighlightRef} className="vsc-pg-highlight" aria-hidden="true">
-                      <code>{highlightedPlayground}{'\n'}</code>
+                      {highlightedPlayground}
+                      {'\n'}
                     </pre>
                     <textarea
                       className="vsc-pg-textarea selectable"
                       value={playgroundCode}
-                      onChange={(e) => setPlaygroundCode(e.target.value)}
+                      onChange={(e) => {
+                        setPlaygroundCode(e.target.value);
+                        updateCursorFromTarget(e.target);
+                      }}
                       onScroll={handlePlaygroundScroll}
                       onKeyDown={handlePlaygroundKeyDown}
+                      onKeyUp={(e) => updateCursorFromTarget(e.target)}
+                      onClick={(e) => updateCursorFromTarget(e.target)}
                       spellCheck={false}
                       autoCapitalize="off"
                       autoComplete="off"
                       autoCorrect="off"
+                      wrap="off"
                     />
                   </div>
                 </div>
               </div>
               <div className="vsc-pg-preview">
-                <div className="vsc-pg-label">{t('Pratinjau Langsung', 'Live Preview')}</div>
-                <iframe
-                  title="Live HTML Playground"
-                  srcDoc={playgroundCode}
-                  sandbox="allow-scripts"
-                  className="vsc-pg-iframe"
-                />
+                <div className="vsc-pg-label">
+                  <span>{t('Pratinjau Langsung', 'Live Preview')}</span>
+                  <div className="vsc-pg-preview-tools">
+                    <button
+                      type="button"
+                      className={`vsc-pg-tool-btn ${previewViewport === 'desktop' ? 'is-active' : ''}`}
+                      onClick={() => { playClickSound(); setPreviewViewport('desktop'); }}
+                      title="Desktop"
+                    >
+                      <Monitor size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      className={`vsc-pg-tool-btn ${previewViewport === 'mobile' ? 'is-active' : ''}`}
+                      onClick={() => { playClickSound(); setPreviewViewport('mobile'); }}
+                      title="Mobile (360px)"
+                    >
+                      <Smartphone size={12} />
+                    </button>
+                    <button
+                      type="button"
+                      className={`vsc-pg-tool-btn ${consoleOpen ? 'is-active' : ''}`}
+                      onClick={() => { playClickSound(); setConsoleOpen((p) => !p); }}
+                      title="Console"
+                    >
+                      <Terminal size={12} />
+                      <span>Console{consoleLogs.length > 0 ? ` (${consoleLogs.length})` : ''}</span>
+                    </button>
+                  </div>
+                </div>
+                <div className={`vsc-pg-frame-host ${previewViewport === 'mobile' ? 'is-mobile' : ''}`}>
+                  <iframe
+                    title="Live HTML Playground"
+                    srcDoc={sandboxSrcDoc}
+                    sandbox="allow-scripts"
+                    className="vsc-pg-iframe"
+                  />
+                </div>
+                {consoleOpen && (
+                  <div className="vsc-pg-console">
+                    <div className="vsc-pg-console-head">
+                      <span>CONSOLE</span>
+                      <button
+                        type="button"
+                        className="vsc-pg-console-clear"
+                        onClick={() => setConsoleLogs([])}
+                      >
+                        {t('Bersihkan', 'Clear')}
+                      </button>
+                    </div>
+                    <div className="vsc-pg-console-body">
+                      {consoleLogs.length === 0 ? (
+                        <div className="vsc-pg-console-empty">
+                          {t('Klik atau berinteraksi dengan pratinjau untuk melihat console.log...', 'Interact with the preview to see console.log output...')}
+                        </div>
+                      ) : (
+                        consoleLogs.map((entry) => (
+                          <div key={entry.id} className={`vsc-pg-console-line is-${entry.type}`}>
+                            &gt; {entry.text}
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           ) : (
@@ -805,6 +1317,9 @@ export const VSCodeApp = ({ initialFileId = 'tatagih-analyzer' }) => {
           <span>{activeFile.folder}/{activeFile.name}</span>
         </div>
         <div className="vsc-status-right">
+          {activeFile.isPlayground && (
+            <span>Ln {cursorPos.line}, Col {cursorPos.col}</span>
+          )}
           <span>{activeFile.lang}</span>
           <span>UTF-8</span>
           <span>Spaces: 2</span>

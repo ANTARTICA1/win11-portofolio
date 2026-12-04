@@ -89,8 +89,8 @@ export const MailApp = ({ initialTemplate = null }) => {
   const [selectedId, setSelectedId] = useState('msg-welcome');
   const [readIds, setReadIds] = useState(() => ({ 'msg-welcome': true }));
   const [searchQuery, setSearchQuery] = useState('');
-  const [isComposing, setIsComposing] = useState(Boolean(initialTemplate));
-  const [mobileDetailOpen, setMobileDetailOpen] = useState(Boolean(initialTemplate));
+  const [isComposing, setIsComposing] = useState(true);
+  const [mobileDetailOpen, setMobileDetailOpen] = useState(true);
 
   const [sentMessages, setSentMessages] = useState(() => {
     try {
@@ -415,6 +415,12 @@ export const MailApp = ({ initialTemplate = null }) => {
               </div>
 
               {/* Authentic Borderless Email Header Lines */}
+              <div className="wmail-compose-hint">
+                {t(
+                  'Kirim email langsung ke Agung Krisna — lengkapi nama, email balasan, dan pesan Anda lalu klik Kirim.',
+                  'Send an email directly to Agung Krisna — fill in your name, reply email, and message, then click Send.'
+                )}
+              </div>
               <div className="wmail-compose-headers">
                 <div className="wmail-header-line">
                   <span className="wmail-line-label">{t('Kepada', 'To')}</span>
@@ -429,6 +435,7 @@ export const MailApp = ({ initialTemplate = null }) => {
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
                     placeholder={t('Nama Anda', 'Your name')}
+                    autoFocus
                     required
                   />
                   <span className="wmail-line-sep" aria-hidden="true">|</span>
@@ -437,7 +444,7 @@ export const MailApp = ({ initialTemplate = null }) => {
                     className="wmail-line-input selectable"
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
-                    placeholder={t('Alamat email Anda', 'Your email address')}
+                    placeholder={t('Email Anda (untuk balasan)', 'Your email (for reply)')}
                     required
                   />
                 </div>
@@ -448,7 +455,7 @@ export const MailApp = ({ initialTemplate = null }) => {
                     className="wmail-subject-input selectable"
                     value={subject}
                     onChange={(e) => setSubject(e.target.value)}
-                    placeholder={t('Tambahkan subjek', 'Add a subject')}
+                    placeholder={t('Subjek pesan (atau pilih "Isi cepat topik..." di kanan atas)', 'Subject (or choose "Quick topic..." above)')}
                     required
                   />
                 </div>
@@ -502,6 +509,17 @@ export const MailApp = ({ initialTemplate = null }) => {
               </header>
 
               <div className="wmail-reader-body selectable">{activeMessage.body}</div>
+
+              <div className="wmail-reader-footer">
+                <button
+                  type="button"
+                  className="wmail-primary-cmd"
+                  onClick={() => openCompose(`Re: ${activeMessage.subject}`)}
+                >
+                  <Reply size={14} />
+                  <span>{t('Balas / Hubungi Agung Krisna', 'Reply / Contact Agung Krisna')}</span>
+                </button>
+              </div>
             </article>
           ) : (
             <div className="wmail-empty">

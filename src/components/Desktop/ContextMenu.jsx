@@ -4,6 +4,7 @@ import {
   Monitor, Palette, Terminal, FolderPlus, FilePlus 
 } from 'lucide-react';
 import { playClickSound } from '../../utils/sound';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const ContextMenu = ({
   x,
@@ -15,6 +16,7 @@ export const ContextMenu = ({
   onNewTextFile,
   accentColor
 }) => {
+  const { t } = useLanguage();
   const safeX = Math.min(x, window.innerWidth - 230);
   const safeY = Math.min(y, window.innerHeight - 280);
 
@@ -30,7 +32,7 @@ export const ContextMenu = ({
       >
         <div className="context-menu-item-left">
           <LayoutGrid size={15} color="#9ca3af" />
-          <span>View</span>
+          <span>{t('Tampilan', 'View')}</span>
         </div>
         <span style={{ color: '#6b7280' }}>&gt;</span>
       </div>
@@ -41,7 +43,7 @@ export const ContextMenu = ({
       >
         <div className="context-menu-item-left">
           <ArrowUpDown size={15} color="#9ca3af" />
-          <span>Sort by</span>
+          <span>{t('Urutkan', 'Sort by')}</span>
         </div>
         <span style={{ color: '#6b7280' }}>&gt;</span>
       </div>
@@ -56,7 +58,7 @@ export const ContextMenu = ({
       >
         <div className="context-menu-item-left">
           <RefreshCw size={15} color="#9ca3af" />
-          <span>Refresh</span>
+          <span>{t('Segarkan', 'Refresh')}</span>
         </div>
       </div>
 
@@ -72,7 +74,7 @@ export const ContextMenu = ({
       >
         <div className="context-menu-item-left">
           <FilePlus size={15} color="#38bdf8" />
-          <span>New Text Document</span>
+          <span>{t('Dokumen Teks Baru', 'New Text Document')}</span>
         </div>
       </div>
 
@@ -88,7 +90,7 @@ export const ContextMenu = ({
       >
         <div className="context-menu-item-left">
           <Monitor size={15} color="#9ca3af" />
-          <span>Display settings</span>
+          <span>{t('Pengaturan layar', 'Display settings')}</span>
         </div>
       </div>
 
@@ -102,7 +104,7 @@ export const ContextMenu = ({
       >
         <div className="context-menu-item-left">
           <Palette size={15} color="#c084fc" />
-          <span>Personalize</span>
+          <span>{t('Personalisasi', 'Personalize')}</span>
         </div>
       </div>
 
@@ -118,7 +120,7 @@ export const ContextMenu = ({
       >
         <div className="context-menu-item-left">
           <Terminal size={15} color="#60a5fa" />
-          <span>Open in Terminal</span>
+          <span>{t('Buka di Terminal', 'Open in Terminal')}</span>
         </div>
       </div>
     </div>

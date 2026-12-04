@@ -32,7 +32,7 @@ export const Taskbar = ({
   closeFlyoutsSignal = 0
 }) => {
   const [startOpen, setStartOpen] = useState(false);
-  const { lang, toggleLang } = useLanguage();
+  const { lang, toggleLang, t } = useLanguage();
   const [quickSettingsOpen, setQuickSettingsOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [systemTrayOpen, setSystemTrayOpen] = useState(false);
@@ -176,12 +176,12 @@ export const Taskbar = ({
           <div 
             className="weather-widget"
             onClick={handleToggleWeather}
-            title="Klik untuk melihat detail cuaca Denpasar, Bali"
+            title={t('Klik untuk melihat detail cuaca Denpasar, Bali', 'Click to view weather details for Denpasar, Bali')}
           >
             <CloudSun size={20} color="#f59e0b" />
             <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.15 }}>
               <span className="weather-temp">29°C</span>
-              <span className="weather-condition">Denpasar • Cerah Berawan</span>
+              <span className="weather-condition">{t('Denpasar • Cerah Berawan', 'Denpasar • Partly Cloudy')}</span>
             </div>
           </div>
         </div>
@@ -261,7 +261,7 @@ export const Taskbar = ({
 
           <button 
             className={`tray-btn ${systemTrayOpen ? 'active' : ''}`} 
-            title="Show hidden icons"
+            title={t('Tampilkan ikon tersembunyi', 'Show hidden icons')}
             onClick={handleToggleSystemTray}
           >
             <ChevronUp size={14} color={systemTrayOpen ? '#38bdf8' : '#9ca3af'} />
@@ -270,7 +270,7 @@ export const Taskbar = ({
           <div 
             className="tray-btn"
             onClick={handleToggleQuickSettings}
-            title="Quick Settings (Internet, Sound, Battery)"
+            title={t('Pengaturan Cepat (Internet, Suara, Baterai)', 'Quick Settings (Internet, Sound, Battery)')}
             style={{ cursor: 'pointer' }}
           >
             <span style={{ display: 'inline-flex', padding: '2px 4px' }}>

@@ -5,6 +5,17 @@ import {
 } from 'lucide-react';
 import { playClippySound, playClickSound } from '../../utils/sound';
 import { INITIAL_USER } from '../../data/fileSystem';
+import { useLanguage } from '../../context/LanguageContext';
+
+const CLIPPY_QUOTES_EN = [
+  'Looks like you are looking for a skilled Full-Stack & Mobile Developer! Would you like to open Agung Krisna\'s CV?',
+  'Did you know? Agung has built 10+ web & mobile projects from scratch with clean architecture and high performance.',
+  'Need a developer experienced in Flutter mobile apps, modern React/Next.js, and Laravel/FastAPI backends? Agung has you covered.',
+  'Psst... hidden clues and easter eggs are tucked inside Documents, Downloads, and Recycle Bin.',
+  'Want to see a classic BSOD simulation? Type "bsod" in Run (Alt+R) or tap the Windows logo 5 times!',
+  'Gamers: try entering the Konami Code (Up Up Down Down Left Right Left Right B A) on the desktop!',
+  'Open Code Breaker on the Desktop or type "codebreaker" in CMD to play the vault decryption game.'
+];
 
 const CLIPPY_QUOTES = [
   'Kelihatannya Anda sedang mencari Full-Stack & Mobile Developer berbakat! Mau kubantu download CV Agung Krisna?',
@@ -53,9 +64,9 @@ const QA_DATABASE = [
     id: 'hire',
     label: 'Bagaimana Cara Merekrut?',
     keywords: ['hire', 'rekrut', 'kerja', 'kontak', 'hubungi', 'whatsapp', 'email', 'interview'],
-    answer: 'Agung terbuka untuk kesempatan kerja Full-time, Remote, maupun Kontrak sebagai Mobile Engineer atau Full-Stack Developer. Anda dapat langsung mengunduh CV atau mengirim pesan melalui WhatsApp!',
-    actionLabel: 'Chat via WhatsApp',
-    actionType: 'whatsapp'
+    answer: 'Agung terbuka untuk kesempatan kerja Full-time, Remote, maupun Kontrak sebagai Mobile Engineer atau Full-Stack Developer. Anda dapat langsung mengunduh CV atau mengirim email melalui aplikasi Mail!',
+    actionLabel: 'Kirim Email (Mail)',
+    actionType: 'mail'
   },
   {
     id: 'secrets',
@@ -117,6 +128,8 @@ export const ClippyAssistant = ({
   onSelectWallpaper,
   currentWallpaper
 }) => {
+  const { lang, t } = useLanguage();
+  const [isBubbleOpen, setIsBubbleOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('tips'); // 'tips' | 'qa' | 'tour' | 'actions'
   const [quoteIndex, setQuoteIndex] = useState(0);
   const [isWiggling, setIsWiggling] = useState(false);
@@ -158,7 +171,11 @@ export const ClippyAssistant = ({
     playClippySound();
     setIsWiggling(true);
     setTimeout(() => setIsWiggling(false), 500);
-    setQuoteIndex((prev) => (prev + 1) % CLIPPY_QUOTES.length);
+    if (!isBubbleOpen) {
+      setIsBubbleOpen(true);
+    } else {
+      setQuoteIndex((prev) => (prev + 1) % CLIPPY_QUOTES.length);
+    }
   };
 
   const handleSelectTab = (tab) => {
@@ -251,6 +268,7 @@ export const ClippyAssistant = ({
       }}
     >
       {/* Speech Bubble */}
+      {isBubbleOpen && (
       <div
         style={{
           backgroundColor: '#ffffe1',
@@ -284,7 +302,7 @@ export const ClippyAssistant = ({
           <button
             onClick={() => {
               playClickSound();
-              onClose();
+              setIsBubbleOpen(false);
             }}
             style={{
               background: 'none',
@@ -296,7 +314,7 @@ export const ClippyAssistant = ({
               alignItems: 'center',
               borderRadius: '4px'
             }}
-            title="Tutup Clippy"
+            title={t('Sembunyikan panel Clippy', 'Minimize Clippy panel')}
           >
             <X size={15} />
           </button>
@@ -344,7 +362,7 @@ export const ClippyAssistant = ({
               boxShadow: activeTab === 'qa' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
             }}
           >
-            Tanya Jawab
+            {t('Tanya Jawab', 'Q&A')}
           </button>
 
           <button
@@ -362,7 +380,7 @@ export const ClippyAssistant = ({
               boxShadow: activeTab === 'tour' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
             }}
           >
-            Tur Wisata
+            {t('Tur Wisata', 'Tour')}
           </button>
 
           <button
@@ -380,7 +398,7 @@ export const ClippyAssistant = ({
               boxShadow: activeTab === 'actions' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none'
             }}
           >
-            Aksi Cepat
+            {t('Aksi Cepat', 'Quick')}
           </button>
         </div>
 
@@ -388,7 +406,7 @@ export const ClippyAssistant = ({
         {activeTab === 'tips' && (
           <div>
             <p style={{ margin: '4px 0 12px', fontWeight: 500, minHeight: '48px', fontSize: '12px' }}>
-              {CLIPPY_QUOTES[quoteIndex]}
+              {lang === 'en' ? CLIPPY_QUOTES_EN[quoteIndex] : CLIPPY_QUOTES[quoteIndex]}
             </p>
 
             <div style={{ display: 'flex', gap: '6px' }}>
@@ -406,7 +424,7 @@ export const ClippyAssistant = ({
                   cursor: 'pointer'
                 }}
               >
-                Unduh CV
+                {t('Unduh CV', 'Download CV')}
               </button>
 
               <button
@@ -423,7 +441,7 @@ export const ClippyAssistant = ({
                   fontWeight: 500
                 }}
               >
-                Tip Lainnya &gt;
+                {t('Tip Lainnya', 'Next Tip')} &gt;
               </button>
             </div>
           </div>
@@ -828,6 +846,7 @@ export const ClippyAssistant = ({
           }}
         />
       </div>
+      )}
 
       {/* Clippy Paperclip Avatar with Eye-Tracking Pupil Movement */}
       <div
@@ -841,7 +860,7 @@ export const ClippyAssistant = ({
           paddingRight: '16px',
           filter: 'drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35))'
         }}
-        title="Klik Clippy untuk tip rahasia dan suara nostalgia!"
+        title={t('Klik Clippy untuk bantuan, Q&A, dan tur portofolio', 'Click Clippy for help, Q&A, and guided tour')}
       >
         <svg width="68" height="74" viewBox="0 0 100 110" fill="none">
           {/* Paperclip wire outer loop */}

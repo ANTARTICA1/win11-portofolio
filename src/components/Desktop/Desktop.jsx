@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import { Sparkles, X, Send } from 'lucide-react';
 import { WinIcon } from '../Common/WinIcon';
 import { DESKTOP_ITEMS } from '../../data/fileSystem';
@@ -17,6 +17,33 @@ export const Desktop = ({
   const [selectedIconId, setSelectedIconId] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [contextMenu, setContextMenu] = useState(null);
+  const [iconSize, setIconSize] = useState('medium'); // 'large' | 'medium' | 'small'
+  const [showIcons, setShowIcons] = useState(true);
+  const [sortMode, setSortMode] = useState('default'); // 'default' | 'name-asc' | 'name-desc' | 'projects' | 'shuffle'
+  const [shuffleSeed, setShuffleSeed] = useState(0);
+
+  const displayedItems = useMemo(() => {
+    const list = [...DESKTOP_ITEMS];
+    if (sortMode === 'name-asc') {
+      return list.sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (sortMode === 'name-desc') {
+      return list.sort((a, b) => b.name.localeCompare(a.name));
+    }
+    if (sortMode === 'projects') {
+      return list.sort((a, b) => Number(Boolean(b.isProject)) - Number(Boolean(a.isProject)));
+    }
+    if (sortMode === 'shuffle') {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      return list;
+    }
+    return list;
+  }, [sortMode, shuffleSeed]);
+
+  const iconPixelSize = iconSize === 'large' ? 46 : iconSize === 'small' ? 28 : 38;
 
   const [selectionBox, setSelectionBox] = useState(null);
   const selectionStartRef = useRef(null);
@@ -188,8 +215,9 @@ export const Desktop = ({
           }}
         />
       )}
-      <div className="desktop-grid">
-        {DESKTOP_ITEMS.map((item) => {
+      {showIcons && (
+      <div className={`desktop-grid is-size-${iconSize}`}>
+        {displayedItems.map((item) => {
           const isSelected = selectedIconId === item.id;
 
           return (
@@ -202,13 +230,14 @@ export const Desktop = ({
               title={item.name}
             >
               <div className="desktop-icon-img">
-                <WinIcon name={item.icon} size={38} />
+                <WinIcon name={item.icon} size={iconPixelSize} />
               </div>
               <span className="desktop-icon-label">{item.name}</span>
             </div>
           );
         })}
       </div>
+      )}
 
       {contextMenu && (
         <ContextMenu
@@ -225,6 +254,19 @@ export const Desktop = ({
               extension: 'txt',
               content: 'Ketik catatan baru di sini...'
             });
+          }}
+          iconSize={iconSize}
+          onChangeIconSize={(sz) => {
+            setIconSize(sz);
+            handleRefresh();
+          }}
+          showIcons={showIcons}
+          onToggleShowIcons={() => setShowIcons((prev) => !prev)}
+          sortMode={sortMode}
+          onChangeSortMode={(mode) => {
+            setSortMode(mode);
+            if (mode === 'shuffle') setShuffleSeed((s) => s + 1);
+            handleRefresh();
           }}
           accentColor={accentColor}
         />

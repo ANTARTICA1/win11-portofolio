@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { 
   Video, Phone, Search, MoreVertical, Paperclip, 
   Send, Mic, ChevronDown, CornerUpLeft, X, Check, CheckCheck,
-  FileText, Image, User, BarChart2, PhoneOff, ExternalLink
+  FileText, Image, User, BarChart2, PhoneOff, ExternalLink, Mail
 } from 'lucide-react';
 import { 
   playClickSound, 
@@ -243,7 +243,7 @@ export const WhatsAppApp = ({ onLaunchApp }) => {
     }
 
     if (lower.includes('rekrut') || lower.includes('hire') || lower.includes('kerja') || lower.includes('loker') || lower.includes('gaji') || lower.includes('kontak') || lower.includes('email') || lower.includes('hubungi') || lower.includes('wa')) {
-      return `Aku sangat terbuka untuk tawaran kerja Full-Time, Remote, maupun Project Freelance! Kamu bisa hubungi aku via email di ${INITIAL_USER.email} atau WhatsApp resmi di ${INITIAL_USER.phone}.`;
+      return 'Aku terbuka untuk tawaran Full-Time, Remote, maupun Freelance. Supaya pesanmu langsung masuk ke kotak masuk resmiku, silakan klik ikon Mail di kanan atas chat ini atau buka aplikasi Mail di Desktop.';
     }
 
     if (lower.includes('windows') || lower.includes('website') || lower.includes('bikin pake apa') || lower.includes('portofoliomu') || lower.includes('tampilan')) {
@@ -261,7 +261,7 @@ export const WhatsAppApp = ({ onLaunchApp }) => {
     const defaultReplies = [
       'Pertanyaan yang menarik! Sebagai Full-Stack & Mobile Developer, aku selalu memprioritaskan clean code, performa andal, dan user experience yang memukau.',
       'Boleh banget! Jangan ragu jelajahi aplikasi lainnya di Desktop seperti Projects Showcase, Terminal, atau Curriculum Vitae (CV) ya.',
-      `Kalau ada tawaran kolaborasi atau project, kamu juga bisa langsung email ke ${INITIAL_USER.email} ya!`,
+      'Kalau ada tawaran kolaborasi atau project, langsung kirim pesan lewat aplikasi Mail di OS ini ya supaya aku bisa membalas lebih cepat.',
       'Siap! Ada aspek teknis atau fitur lain dari proyekku yang ingin kita diskusikan?'
     ];
     return defaultReplies[Math.floor(Math.random() * defaultReplies.length)];
@@ -443,6 +443,20 @@ export const WhatsAppApp = ({ onLaunchApp }) => {
             </button>
           )}
 
+          {onLaunchApp && (
+            <button
+              type="button"
+              className="wa-icon-btn"
+              title="Kirim Pesan Langsung via Mail"
+              onClick={() => {
+                playClickSound();
+                onLaunchApp('mail', { template: 'direct' });
+              }}
+            >
+              <Mail size={19} />
+            </button>
+          )}
+
           <button 
             className="wa-icon-btn" 
             title="Panggilan Video"
@@ -475,6 +489,13 @@ export const WhatsAppApp = ({ onLaunchApp }) => {
 
       {showMenu && (
         <div className="wa-menu-dropdown" onClick={(e) => e.stopPropagation()}>
+          <div className="wa-menu-item" onClick={() => {
+            playClickSound();
+            if (onLaunchApp) onLaunchApp('mail', { template: 'direct' });
+            setShowMenu(false);
+          }}>
+            <Mail size={16} /> Kirim Pesan via Mail
+          </div>
           <div className="wa-menu-item" onClick={() => {
             playClickSound();
             if (onLaunchApp) onLaunchApp('recruiter');
@@ -625,7 +646,7 @@ export const WhatsAppApp = ({ onLaunchApp }) => {
             { icon: FileText, label: 'Resume CV', color: '#7f66ff', action: () => { if (onLaunchApp) onLaunchApp('recruiter'); } },
             { icon: Image, label: 'Sertifikat', color: '#007bfc', action: () => { if (onLaunchApp) onLaunchApp('photos'); } },
             { icon: BarChart2, label: 'Proyek', color: '#ffbc38', action: () => { if (onLaunchApp) onLaunchApp('chrome', { projectId: 'tatagih' }); } },
-            { icon: User, label: 'Kontak', color: '#02a698', action: () => { handleSendMessage('Bisa minta kontak resmi Gungkrisna?'); } }
+            { icon: Mail, label: 'Kirim Email', color: '#02a698', action: () => { if (onLaunchApp) onLaunchApp('mail', { template: 'direct' }); } }
           ].map((item, i) => (
             <div 
               key={i}

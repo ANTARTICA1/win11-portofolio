@@ -610,7 +610,7 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
               type="button"
               onClick={() => {
                 playClickSound();
-                onOpenApp('mail');
+                onOpenApp('mail', { template: 'direct' });
               }}
               title={t('Kirim Email lewat Windows Mail', 'Send Email via Windows Mail')}
               style={{

@@ -3,10 +3,7 @@ import {
   Inbox,
   Send,
   PenSquare,
-  Copy,
-  Check,
   ExternalLink,
-  MessageSquare,
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
@@ -108,7 +105,6 @@ export const MailApp = ({ onLaunchApp, initialTemplate = null }) => {
   const [selectedId, setSelectedId] = useState('msg-availability');
   const [isComposing, setIsComposing] = useState(Boolean(initialTemplate));
   const [mobileDetailOpen, setMobileDetailOpen] = useState(Boolean(initialTemplate));
-  const [copiedEmail, setCopiedEmail] = useState(false);
 
   const [sentMessages, setSentMessages] = useState(() => {
     try {
@@ -135,13 +131,6 @@ export const MailApp = ({ onLaunchApp, initialTemplate = null }) => {
     setMessageBody(tpl.body);
     setSendState('idle');
     setSendNotice('');
-  };
-
-  const handleCopyEmail = () => {
-    playClickSound();
-    navigator.clipboard?.writeText(INITIAL_USER.email).catch(() => {});
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 1800);
   };
 
   const handleOpenCompose = () => {
@@ -221,8 +210,8 @@ export const MailApp = ({ onLaunchApp, initialTemplate = null }) => {
     } catch {
       setSendState('error');
       setSendNotice(t(
-        'Pengiriman langsung gagal (mungkin offline atau diblokir). Gunakan tombol Buka Aplikasi Email atau WhatsApp di bawah.',
-        'Direct delivery failed (possibly offline or blocked). Use Open Email Client or WhatsApp below.'
+        'Pengiriman langsung gagal (mungkin offline atau diblokir). Gunakan tombol Buka App Email di bawah.',
+        'Direct delivery failed (possibly offline or blocked). Use the Open Email Client button below.'
       ));
     }
   };
@@ -421,16 +410,6 @@ export const MailApp = ({ onLaunchApp, initialTemplate = null }) => {
                     <ExternalLink size={13} />
                     <span>{t('Buka App Email', 'Email Client')}</span>
                   </a>
-                  {onLaunchApp && (
-                    <button
-                      type="button"
-                      className="mail-secondary-btn"
-                      onClick={() => { playClickSound(); onLaunchApp('whatsapp'); }}
-                    >
-                      <MessageSquare size={13} />
-                      <span>WhatsApp</span>
-                    </button>
-                  )}
                 </div>
 
                 <button

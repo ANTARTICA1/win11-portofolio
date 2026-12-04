@@ -98,11 +98,11 @@ export const Desktop = ({
       });
       return;
     } else if (item.app === 'explorer') {
-      if (item.id === 'this_pc') {
-        onLaunchApp('settings', { tab: 'system' });
-        return;
-      }
-      const targetPath = item.id === 'file_explorer' ? 'Projects' : (item.path || 'This PC');
+      const targetPath = item.id === 'this_pc'
+        ? 'This PC'
+        : item.id === 'file_explorer'
+        ? 'Projects'
+        : (item.path || 'This PC');
       onLaunchApp('explorer', { path: targetPath });
     } else if (item.app === 'neurofly' || (item.name && item.name.toLowerCase().includes('neurofly'))) {
       onLaunchApp('neurofly');

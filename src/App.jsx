@@ -73,9 +73,9 @@ const getInitialWindows = () => {
   const screenH = typeof window !== 'undefined' ? window.innerHeight : 800;
 
   const rawPosX = Math.max(100, Math.min(220, Math.floor(screenW * 0.13)));
-  const rawPosY = Math.max(14, Math.min(28, Math.floor(screenH * 0.03)));
-  const winW = Math.min(1200, Math.max(340, screenW - rawPosX - 36));
-  const winH = Math.min(720, Math.max(320, screenH - rawPosY - 72));
+  const rawPosY = Math.max(16, Math.min(32, Math.floor(screenH * 0.035)));
+  const winW = Math.min(1200, Math.max(340, screenW - rawPosX - 24));
+  const winH = Math.min(590, Math.max(300, screenH - rawPosY - 68));
   const posX = Math.max(8, Math.min(rawPosX, screenW - winW - 12));
   const posY = Math.max(8, Math.min(rawPosY, screenH - winH - 52));
 
@@ -505,12 +505,12 @@ export function App() {
         title: 'portofolio.krisnaartha.my.id - Personal Portfolio Website',
         icon: 'krisnaartha',
         initialSize: { 
-          width: typeof window !== 'undefined' ? Math.min(1200, Math.max(340, window.innerWidth - Math.max(100, Math.min(220, Math.floor(window.innerWidth * 0.13))) - 36)) : 1140, 
-          height: typeof window !== 'undefined' ? Math.min(720, Math.max(320, window.innerHeight - 96)) : 680 
+          width: typeof window !== 'undefined' ? Math.min(1200, Math.max(340, window.innerWidth - Math.max(100, Math.min(220, Math.floor(window.innerWidth * 0.13))) - 24)) : 1140, 
+          height: typeof window !== 'undefined' ? Math.min(600, window.innerHeight - 90) : 600 
         },
         initialPosition: { 
           x: typeof window !== 'undefined' ? Math.max(100, Math.min(220, Math.floor(window.innerWidth * 0.13))) : 170, 
-          y: 22 
+          y: 25 
         }
       },
       dino: {

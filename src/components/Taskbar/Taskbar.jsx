@@ -9,6 +9,7 @@ import { QuickSettings } from './QuickSettings';
 import { CalendarFlyout } from './CalendarFlyout';
 import { SystemTrayFlyout } from './SystemTrayFlyout';
 import { playClickSound } from '../../utils/sound';
+import { useLanguage } from '../../context/LanguageContext';
 import './Taskbar.css';
 
 export const Taskbar = ({
@@ -31,6 +32,7 @@ export const Taskbar = ({
   closeFlyoutsSignal = 0
 }) => {
   const [startOpen, setStartOpen] = useState(false);
+  const { lang, toggleLang } = useLanguage();
   const [quickSettingsOpen, setQuickSettingsOpen] = useState(false);
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [systemTrayOpen, setSystemTrayOpen] = useState(false);
@@ -237,6 +239,26 @@ export const Taskbar = ({
         </div>
 
         <div className="taskbar-right">
+          <button
+            type="button"
+            className="tray-btn"
+            title={lang === 'id' ? 'Bahasa: Indonesia (Klik untuk ubah ke English)' : 'Language: English (Click to switch to Indonesian)'}
+            onClick={() => {
+              playClickSound();
+              toggleLang();
+            }}
+            style={{
+              fontSize: '11px',
+              fontWeight: 600,
+              letterSpacing: '0.4px',
+              padding: '0 7px',
+              minWidth: '34px',
+              color: 'var(--text-primary)'
+            }}
+          >
+            {lang === 'id' ? 'IND' : 'ENG'}
+          </button>
+
           <button 
             className={`tray-btn ${systemTrayOpen ? 'active' : ''}`} 
             title="Show hidden icons"

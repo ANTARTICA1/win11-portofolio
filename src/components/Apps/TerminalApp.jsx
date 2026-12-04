@@ -76,8 +76,10 @@ export const TerminalApp = ({ onLaunchApp }) => {
 Daftar Perintah yang Tersedia:
 --------------------------------------------------
   help          : Menampilkan seluruh daftar perintah
-  codebreaker   : [GAME] Membuka game dekripsi Cyber Code Breaker (Vault Protocol)
-  cipher / vault: Alias untuk meluncurkan game Cyber Code Breaker
+  codebreaker   : [GAME] Membuka game tebak kode Code Breaker (hadiah sertifikat)
+  mail / email  : [APP] Membuka Windows Mail untuk mengirim pesan langsung
+  code / vscode : [APP] Membuka VS Code (inspeksi kode proyek & live playground)
+  devtoys       : [APP] Membuka DevToys (JSON, JWT/Base64, Warna, Password, Regex)
   whoami        : Informasi profil dan spesialisasi developer
   skills        : Ringkasan keahlian teknis (Tech Stack)
   projects      : Daftar proyek unggulan yang telah diselesaikan
@@ -239,7 +241,26 @@ LinkedIn : ${INITIAL_USER.linkedin}
       case 'cyberhack':
       case 'terminalhack':
         if (onLaunchApp) onLaunchApp('codebreaker');
-        output = `[+] Menginisialisasi modul Cyber Code Breaker (Vault Protocol)...\n[+] Membuka antarmuka dekripsi brankas cyber...`;
+        output = `[+] Membuka aplikasi Code Breaker...`;
+        break;
+
+      case 'mail':
+      case 'email':
+        if (onLaunchApp) onLaunchApp('mail');
+        output = `[+] Membuka Windows Mail...`;
+        break;
+
+      case 'code':
+      case 'vscode':
+        if (onLaunchApp) onLaunchApp('vscode');
+        output = `[+] Membuka Visual Studio Code (Project Architecture & Playground)...`;
+        break;
+
+      case 'devtoys':
+      case 'devtools':
+      case 'tools':
+        if (onLaunchApp) onLaunchApp('devtoys');
+        output = `[+] Membuka DevToys Developer Utilities...`;
         break;
 
       case 'game':

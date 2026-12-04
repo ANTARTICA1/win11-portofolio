@@ -5,6 +5,7 @@ import {
   Code, SquareTerminal, Radar, Database, Cable, Bug, FolderGit2, Globe, ExternalLink
 } from 'lucide-react';
 import { playClickSound } from '../../utils/sound';
+import { useLanguage } from '../../context/LanguageContext';
 
 /* ------------------------------------------------------------------ */
 /*  DATA CV — mengikuti CV asli (gambar contoh) + proyek di portfolio  */
@@ -320,11 +321,37 @@ const SideRails = ({ top = 740, height = 330 }) => (
 /* ------------------------------------------------------------------ */
 /*  KOMPONEN UTAMA                                                     */
 /* ------------------------------------------------------------------ */
+const STACK_FILTERS = [
+  { id: 'all', labelId: 'Semua', labelEn: 'All', match: () => true },
+  { id: 'flutter', labelId: 'Flutter / Mobile', labelEn: 'Flutter / Mobile', match: (s) => /flutter|dart/i.test(s) },
+  { id: 'web', labelId: 'Laravel / PHP', labelEn: 'Laravel / PHP', match: (s) => /laravel|php/i.test(s) },
+  { id: 'python', labelId: 'Python / FastAPI', labelEn: 'Python / FastAPI', match: (s) => /python|fastapi/i.test(s) },
+  { id: 'ai', labelId: 'AI / Gemini', labelEn: 'AI / Gemini', match: (s) => /gemini|ai/i.test(s) },
+  { id: 'security', labelId: 'Security & Sensor', labelEn: 'Security & Sensor', match: (s) => /sha-256|sensor|storage|win32/i.test(s) }
+];
+
+const PROJECT_ID_MAP = {
+  Lintas: 'lintas',
+  SIGAP: 'sigap',
+  OnlyUs: 'onlyus',
+  NenaCare: 'nenacare',
+  Tatagih: 'tatagih',
+  Temuin: 'temuin',
+  Bingkai: 'bingkai',
+  'ITB STIKOM Bali TheoTown': 'theotown'
+};
+
 export const RecruiterHubApp = ({ onOpenApp }) => {
+  const { lang, toggleLang, t } = useLanguage();
+  const [viewMode, setViewMode] = useState('brief'); // 'brief' | 'cv'
+  const [stackFilter, setStackFilter] = useState('all');
   const [zoom, setZoom] = useState(100);
   const [copied, setCopied] = useState(false);
   const viewportRef = useRef(null);
   const sheetRef = useRef(null);
+
+  const activeFilterObj = STACK_FILTERS.find((f) => f.id === stackFilter) || STACK_FILTERS[0];
+  const filteredProjects = CV.projects.filter((p) => activeFilterObj.match(`${p.stack} ${p.tagline} ${p.desc}`));
 
   // Sesuaikan zoom awal dengan lebar jendela supaya CV langsung terlihat utuh
   useEffect(() => {
@@ -438,60 +465,96 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
         gap: '8px',
         overflowX: 'auto'
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
           <div style={{
-            width: '28px',
-            height: '28px',
+            display: 'inline-flex',
+            backgroundColor: 'rgba(255, 255, 255, 0.06)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
             borderRadius: '6px',
-            backgroundColor: '#dc2626',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            color: '#fff',
+            padding: '2px',
+            gap: '2px',
             flexShrink: 0
           }}>
-            <FileText size={16} />
+            <button
+              type="button"
+              onClick={() => { playClickSound(); setViewMode('brief'); }}
+              style={{
+                border: 'none',
+                borderRadius: '4px',
+                padding: '4px 10px',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                backgroundColor: viewMode === 'brief' ? '#0078d4' : 'transparent',
+                color: viewMode === 'brief' ? '#ffffff' : '#cbd5e1'
+              }}
+            >
+              {t('Ringkasan Cepat', 'Quick Brief')}
+            </button>
+            <button
+              type="button"
+              onClick={() => { playClickSound(); setViewMode('cv'); }}
+              style={{
+                border: 'none',
+                borderRadius: '4px',
+                padding: '4px 10px',
+                fontSize: '12px',
+                fontWeight: 600,
+                cursor: 'pointer',
+                backgroundColor: viewMode === 'cv' ? '#0078d4' : 'transparent',
+                color: viewMode === 'cv' ? '#ffffff' : '#cbd5e1'
+              }}
+            >
+              {t('Dokumen CV (A4)', 'CV Document (A4)')}
+            </button>
           </div>
-          <div style={{ minWidth: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '13px', fontWeight: 600, color: '#f1f5f9', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-              CV_AA_Ngurah_Krisna_Artha_Wibawa.pdf
-            </span>
-            <span style={{
-              fontSize: '11px',
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
-              color: '#94a3b8',
-              padding: '2px 6px',
-              borderRadius: '4px',
-              whiteSpace: 'nowrap'
-            }}>
-              {PAGE_COUNT} Halaman (A4)
-            </span>
-          </div>
+
+          <button
+            type="button"
+            onClick={() => { playClickSound(); toggleLang(); }}
+            title={t('Ubah bahasa ke English', 'Switch language to Indonesian')}
+            style={{
+              height: '28px',
+              padding: '0 8px',
+              borderRadius: '5px',
+              border: '1px solid rgba(255, 255, 255, 0.14)',
+              backgroundColor: 'rgba(255, 255, 255, 0.06)',
+              color: '#f1f5f9',
+              fontSize: '11.5px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              flexShrink: 0
+            }}
+          >
+            {lang === 'id' ? 'ID' : 'EN'}
+          </button>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexShrink: 0 }}>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            backgroundColor: 'rgba(255, 255, 255, 0.06)',
-            borderRadius: '6px',
-            padding: '2px 4px',
-            gap: '2px'
-          }}>
-            <button onClick={handleZoomOut} title="Perkecil" style={toolbarBtn}>
-              <ZoomOut size={14} />
-            </button>
-            <button
-              onClick={handleResetZoom}
-              title="Reset Zoom"
-              style={{ ...toolbarBtn, color: '#e2e8f0', fontSize: '11.5px', fontWeight: 600, minWidth: '40px', justifyContent: 'center' }}
-            >
-              {zoom}%
-            </button>
-            <button onClick={handleZoomIn} title="Perbesar" style={toolbarBtn}>
-              <ZoomIn size={14} />
-            </button>
-          </div>
+          {viewMode === 'cv' && (
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              backgroundColor: 'rgba(255, 255, 255, 0.06)',
+              borderRadius: '6px',
+              padding: '2px 4px',
+              gap: '2px'
+            }}>
+              <button onClick={handleZoomOut} title="Perkecil" style={toolbarBtn}>
+                <ZoomOut size={14} />
+              </button>
+              <button
+                onClick={handleResetZoom}
+                title="Reset Zoom"
+                style={{ ...toolbarBtn, color: '#e2e8f0', fontSize: '11.5px', fontWeight: 600, minWidth: '40px', justifyContent: 'center' }}
+              >
+                {zoom}%
+              </button>
+              <button onClick={handleZoomIn} title="Perbesar" style={toolbarBtn}>
+                <ZoomIn size={14} />
+              </button>
+            </div>
+          )}
 
           <button
             onClick={handleCopySummary}
@@ -515,8 +578,15 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
           </button>
 
           <button
-            onClick={handleDownloadCV}
-            title="Simpan sebagai PDF / Cetak"
+            onClick={() => {
+              if (viewMode !== 'cv') {
+                setViewMode('cv');
+                setTimeout(() => handleDownloadCV(), 120);
+              } else {
+                handleDownloadCV();
+              }
+            }}
+            title={t('Simpan sebagai PDF / Cetak', 'Save as PDF / Print')}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -532,16 +602,17 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
             }}
           >
             <Printer size={14} />
-            <span>Unduh CV (PDF)</span>
+            <span>{t('Unduh CV', 'Export PDF')}</span>
           </button>
 
           {onOpenApp && (
             <button
+              type="button"
               onClick={() => {
                 playClickSound();
-                onOpenApp('chrome', { projectId: 'motto' });
+                onOpenApp('mail');
               }}
-              title="Buka Katalog Aplikasi di Microsoft Store"
+              title={t('Kirim Email lewat Windows Mail', 'Send Email via Windows Mail')}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -556,8 +627,8 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
                 cursor: 'pointer'
               }}
             >
-              <Layers size={14} />
-              <span>Microsoft Store</span>
+              <Mail size={14} />
+              <span>Email</span>
             </button>
           )}
 
@@ -590,6 +661,166 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
         </div>
       </div>
 
+      {/* ---------------- Konten: Quick Brief atau Dokumen A4 ---------------- */}
+      {viewMode === 'brief' && (
+        <div style={{ flex: 1, overflowY: 'auto', padding: '20px', backgroundColor: '#1c1c1c', color: '#f3f4f6' }}>
+          <div style={{ maxWidth: '820px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            {/* Executive Profile Card */}
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '16px',
+              flexWrap: 'wrap',
+              padding: '18px',
+              borderRadius: '10px',
+              backgroundColor: '#252527',
+              border: '1px solid rgba(255, 255, 255, 0.085)'
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: '220px', flex: 1 }}>
+                <img
+                  src={CV.photo}
+                  alt={CV.fullName}
+                  style={{ width: '58px', height: '58px', borderRadius: '50%', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.16)', flexShrink: 0 }}
+                />
+                <div>
+                  <div style={{ fontSize: '16px', fontWeight: 700, color: '#ffffff' }}>{CV.fullName}</div>
+                  <div style={{ fontSize: '12.5px', color: '#9ca3af', marginTop: '2px' }}>{CV.role}</div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '6px', fontSize: '11.5px' }}>
+                    <span style={{ padding: '2px 8px', borderRadius: '4px', backgroundColor: 'rgba(22, 163, 74, 0.16)', color: '#4ade80', fontWeight: 600 }}>
+                      {t('Tersedia: Full-Time / Remote / Freelance', 'Available: Full-Time / Remote / Freelance')}
+                    </span>
+                    <span style={{ color: '#9ca3af' }}>Denpasar, Bali (WITA / UTC+8)</span>
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                {onOpenApp && (
+                  <button
+                    type="button"
+                    onClick={() => { playClickSound(); onOpenApp('vscode'); }}
+                    style={{
+                      display: 'inline-flex', alignItems: 'center', gap: '6px',
+                      height: '32px', padding: '0 12px', borderRadius: '6px',
+                      border: '1px solid rgba(255,255,255,0.14)', backgroundColor: 'rgba(255,255,255,0.05)',
+                      color: '#f3f4f6', fontSize: '12px', fontWeight: 500, cursor: 'pointer'
+                    }}
+                  >
+                    <Code size={14} />
+                    <span>{t('Inspeksi Kode (VS Code)', 'Inspect Code (VS Code)')}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => { playClickSound(); setViewMode('cv'); }}
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: '6px',
+                    height: '32px', padding: '0 12px', borderRadius: '6px',
+                    border: 'none', backgroundColor: '#0078d4',
+                    color: '#ffffff', fontSize: '12px', fontWeight: 600, cursor: 'pointer'
+                  }}
+                >
+                  <FileText size={14} />
+                  <span>{t('Buka CV A4 Lengkap', 'Open Full A4 CV')}</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Summary Paragraph */}
+            <div style={{ padding: '14px 16px', borderRadius: '8px', backgroundColor: '#252527', border: '1px solid rgba(255,255,255,0.085)', fontSize: '13px', lineHeight: 1.65, color: '#d1d5db' }}>
+              {lang === 'id'
+                ? 'Mahasiswa Teknologi Informasi (ITB STIKOM Bali) yang berfokus pada pengembangan Web Full-Stack & Mobile (Flutter, React, Laravel, FastAPI) serta dasar Cybersecurity. Berpengalaman membangun aplikasi komersial, integrasi AI (Gemini API), dan sistem real-time yang rapi, ringan, dan responsif.'
+                : CV.about}
+            </div>
+
+            {/* Interactive Tech Stack Filter */}
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '10px' }}>
+                <h3 style={{ margin: 0, fontSize: '13.5px', fontWeight: 600, color: '#f3f4f6' }}>
+                  {t(`Filter Proyek per Tech Stack (${filteredProjects.length})`, `Filter Projects by Tech Stack (${filteredProjects.length})`)}
+                </h3>
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                  {STACK_FILTERS.map((f) => {
+                    const active = stackFilter === f.id;
+                    return (
+                      <button
+                        key={f.id}
+                        type="button"
+                        onClick={() => { playClickSound(); setStackFilter(f.id); }}
+                        style={{
+                          height: '28px',
+                          padding: '0 10px',
+                          borderRadius: '5px',
+                          border: active ? '1px solid #0078d4' : '1px solid rgba(255,255,255,0.12)',
+                          backgroundColor: active ? 'rgba(0, 120, 212, 0.2)' : '#252527',
+                          color: active ? '#ffffff' : '#9ca3af',
+                          fontSize: '11.5px',
+                          fontWeight: active ? 600 : 500,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {lang === 'en' ? f.labelEn : f.labelId}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '10px' }}>
+                {filteredProjects.map((project) => {
+                  const projKey = PROJECT_ID_MAP[project.name];
+                  return (
+                    <div
+                      key={project.name}
+                      style={{
+                        padding: '14px',
+                        borderRadius: '8px',
+                        backgroundColor: '#252527',
+                        border: '1px solid rgba(255,255,255,0.085)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '6px'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                        <strong style={{ fontSize: '13.5px', color: '#ffffff' }}>{project.name}</strong>
+                        <a
+                          href={project.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          style={{ fontSize: '11px', color: '#60a5fa', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
+                        >
+                          <span>GitHub</span>
+                          <ExternalLink size={11} />
+                        </a>
+                      </div>
+                      <div style={{ fontSize: '11.5px', color: '#93c5fd', fontWeight: 500 }}>{project.tagline}</div>
+                      <div style={{ fontSize: '12px', color: '#9ca3af', lineHeight: 1.5, flex: 1 }}>{project.desc}</div>
+                      <div style={{ fontSize: '11px', color: '#6b7280', paddingTop: '6px', borderTop: '1px solid rgba(255,255,255,0.06)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                        <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{project.stack}</span>
+                        {onOpenApp && projKey && (
+                          <button
+                            type="button"
+                            onClick={() => { playClickSound(); onOpenApp('chrome', { projectId: projKey }); }}
+                            style={{
+                              border: 'none', background: 'transparent', color: '#38bdf8',
+                              fontSize: '11px', fontWeight: 600, cursor: 'pointer', flexShrink: 0, padding: 0
+                            }}
+                          >
+                            {t('Detail', 'View')}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ---------------- Dokumen ---------------- */}
       <div
         ref={viewportRef}
@@ -597,7 +828,8 @@ export const RecruiterHubApp = ({ onOpenApp }) => {
           flex: 1,
           overflow: 'auto',
           padding: '24px 16px',
-          backgroundColor: '#282936'
+          backgroundColor: '#282936',
+          display: viewMode === 'cv' ? 'block' : 'none'
         }}
       >
         <div style={{

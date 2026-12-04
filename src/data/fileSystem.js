@@ -1351,6 +1351,27 @@ export const DESKTOP_ITEMS = [
     icon: "codebreaker"
   },
   {
+    id: "mail",
+    name: "Mail",
+    type: "app",
+    app: "mail",
+    icon: "mail"
+  },
+  {
+    id: "vscode",
+    name: "VS Code",
+    type: "app",
+    app: "vscode",
+    icon: "vscode"
+  },
+  {
+    id: "devtoys",
+    name: "DevToys",
+    type: "app",
+    app: "devtoys",
+    icon: "devtoys"
+  },
+  {
     id: "curriculum_vitae",
     name: "Curriculum Vitae.pdf",
     type: "file",

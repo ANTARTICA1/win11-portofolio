@@ -1136,11 +1136,15 @@ export const BrowserApp = ({ onOpenFile, initialProject = 'tatagih', initialUrl 
             <section className="editorial-context-section">
               <div className="editorial-col">
                 <h2 className="editorial-heading">Latar Belakang & Masalah</h2>
-                <p className="editorial-body">{currentProject.problem}</p>
+                {String(currentProject.problem || '').replace(/\\n/g, '\n').split(/\n+/).filter(Boolean).map((para, idx) => (
+                  <p key={idx} className="editorial-body">{para.trim()}</p>
+                ))}
               </div>
               <div className="editorial-col">
                 <h2 className="editorial-heading">Solusi & Pendekatan</h2>
-                <p className="editorial-body">{currentProject.solution}</p>
+                {String(currentProject.solution || '').replace(/\\n/g, '\n').split(/\n+/).filter(Boolean).map((para, idx) => (
+                  <p key={idx} className="editorial-body">{para.trim()}</p>
+                ))}
               </div>
             </section>
 

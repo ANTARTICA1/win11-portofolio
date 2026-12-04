@@ -1375,10 +1375,16 @@
 
 .editorial-body {
   font-size: 13.5px;
-  color: #94a3b8;
-  line-height: 1.7;
-  margin: 0;
-  white-space: pre-line;
+  color: #a8b3c5;
+  line-height: 1.75;
+  margin: 0 0 12px 0;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}
+
+.editorial-body:last-child {
+  margin-bottom: 0;
 }
 
 .key-features-section {

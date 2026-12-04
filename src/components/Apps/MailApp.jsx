@@ -2,12 +2,15 @@ import React, { useState, useMemo } from 'react';
 import {
   Inbox,
   Send,
-  PenSquare,
-  ExternalLink,
+  FileEdit,
+  Trash2,
+  Reply,
+  Search,
   ArrowLeft,
   CheckCircle2,
   AlertCircle,
   Loader2,
+  ExternalLink,
   Mail as MailIcon
 } from 'lucide-react';
 import { INITIAL_USER } from '../../data/fileSystem';
@@ -17,92 +20,75 @@ import './MailApp.css';
 
 const getInboxMessages = (lang) => [
   {
-    id: 'msg-availability',
+    id: 'msg-welcome',
     from: 'Agung Krisna',
-    fromEmail: 'Portfolio Inbox',
+    role: 'Full-Stack & Mobile Developer',
     subject: lang === 'en'
-      ? 'Open to Work: Full-Time, Remote & Freelance Availability'
-      : 'Ketersediaan Kerja: Full-Time, Remote & Freelance',
+      ? 'Welcome — Open for Full-Time & Freelance'
+      : 'Halo — Terbuka untuk Full-Time & Freelance',
     preview: lang === 'en'
-      ? 'Available for Full-Stack Web & Mobile Developer roles (Flutter, React, Laravel)...'
-      : 'Tersedia untuk posisi Full-Stack Web & Mobile Developer (Flutter, React, Laravel)...',
+      ? 'Thanks for stopping by. Hit Reply or New Mail to reach my inbox directly.'
+      : 'Terima kasih sudah mampir. Klik Balas atau Pesan Baru untuk langsung menghubungi saya.',
+    date: lang === 'en' ? 'Today' : 'Hari ini',
+    body: lang === 'en'
+      ? `Hi,\n\nThanks for exploring my Windows 11 portfolio.\n\nIf you are reaching out regarding a Full-Time role (Remote, Hybrid, or Onsite), a freelance web/mobile project, or technical collaboration, you can reply directly to this message or click "New mail" in the top bar.\n\nCore focus:\n- Mobile apps with Flutter & Dart\n- Web applications with React, Next.js, Laravel, and FastAPI\n- Clean UI, responsive performance, and security fundamentals\n\nI am based in Denpasar, Bali (UTC+8) and usually respond within 24 hours.\n\nBest regards,\nAgung Krisna`
+      : `Halo,\n\nTerima kasih sudah mengunjungi portofolio Windows 11 saya.\n\nJika Anda ingin berdiskusi soal peluang kerja Full-Time (Remote, Hybrid, atau Onsite), proyek freelance web/mobile, maupun kolaborasi teknis, silakan langsung klik "Balas" atau "Pesan baru" di bilah atas.\n\nFokus utama saya:\n- Aplikasi mobile menggunakan Flutter & Dart\n- Aplikasi web menggunakan React, Next.js, Laravel, dan FastAPI\n- Antarmuka rapi, performa ringan, serta dasar keamanan aplikasi\n\nSaya berdomisili di Denpasar, Bali (WITA / UTC+8) dan biasanya membalas dalam waktu kurang dari 24 jam.\n\nSalam hangat,\nAgung Krisna`
+  },
+  {
+    id: 'msg-workflow',
+    from: 'Agung Krisna',
+    role: 'Engineering Notes',
+    subject: lang === 'en'
+      ? 'How I work on client & team projects'
+      : 'Alur kerja saya saat menangani proyek',
+    preview: lang === 'en'
+      ? 'Scoping requirements clearly, clean architecture, and fast production builds.'
+      : 'Memetakan kebutuhan secara jelas, arsitektur rapi, dan rilis produksi yang ringan.',
     date: lang === 'en' ? 'Pinned' : 'Disematkan',
     body: lang === 'en'
-      ? `Hello,\n\nThank you for visiting my Windows 11 interactive portfolio.\n\nI am currently open to:\n- Full-Time Roles (Remote, Hybrid, or Onsite in Bali / Indonesia)\n- Freelance & Contract Projects (Mobile Apps, Web Platforms, AI Integration)\n- Technical Collaboration & Product Prototyping\n\nCore Stack:\n- Mobile: Flutter, Dart, Native Sensors & Camera APIs\n- Web: React, Next.js, Laravel, FastAPI, Tailwind CSS\n- Security & Systems: Clean Architecture, REST APIs, Cybersecurity fundamentals\n\nTimezone: WITA (UTC+8) — Typical response time under 24 hours.\nClick "Compose" to send a direct message to my inbox.`
-      : `Halo,\n\nTerima kasih sudah mengunjungi portofolio interaktif Windows 11 saya.\n\nSaat ini saya terbuka untuk:\n- Posisi Full-Time (Remote, Hybrid, atau Onsite di Bali / Indonesia)\n- Proyek Freelance & Kontrak (Aplikasi Mobile, Web Full-Stack, Integrasi AI)\n- Kolaborasi Teknis & Pengembangan MVP\n\nKeahlian Utama:\n- Mobile: Flutter, Dart, Sensor Perangkat & Camera API\n- Web: React, Next.js, Laravel, FastAPI, Tailwind CSS\n- Keamanan & Sistem: Clean Architecture, REST API, dasar Cybersecurity\n\nZona Waktu: WITA (UTC+8) — Rata-rata balasan di bawah 24 jam.\nKlik "Tulis Pesan" untuk langsung mengirim email ke kotak masuk saya.`
-  },
-  {
-    id: 'msg-process',
-    from: 'Agung Krisna',
-    fromEmail: 'Portfolio Inbox',
-    subject: lang === 'en'
-      ? 'How I Build Products (Engineering Standards)'
-      : 'Cara Kerja & Standar Pengembangan Proyek',
-    preview: lang === 'en'
-      ? 'From requirement scoping and architecture to responsive UI and deployment...'
-      : 'Mulai dari perancangan arsitektur, antarmuka responsif, hingga rilis produksi...',
-    date: lang === 'en' ? 'Guide' : 'Panduan',
-    body: lang === 'en'
-      ? `How I approach software engineering:\n\n1. Clarity First\n   Define the core user problem, data model, and edge cases before writing UI.\n\n2. Maintainable Architecture\n   Separate business logic from presentation, keep dependencies lean, and optimize bundle size.\n\n3. Performance & Security\n   Lazy-loaded routes, responsive layouts across desktop and mobile, and secure input/API handling.\n\nYou can inspect real code samples and architectural decisions directly in the "VS Code" app on the Desktop.`
-      : `Pendekatan saya dalam membangun aplikasi:\n\n1. Fokus pada Masalah Utama\n   Memastikan alur pengguna, struktur data, dan edge case jelas sebelum menulis kode UI.\n\n2. Arsitektur Rapi & Ringan\n   Memisahkan logika bisnis dari tampilan, menghindari library berat yang tidak perlu, dan menjaga ukuran bundle tetap kecil.\n\n3. Performa & Keamanan\n   Lazy-loading modul, tampilan responsif di desktop maupun mobile, serta validasi input dan API yang aman.\n\nAnda dapat melihat contoh kode asli dan catatan arsitektur proyek langsung melalui aplikasi "VS Code" di Desktop.`
-  },
-  {
-    id: 'msg-tour',
-    from: 'Agung Krisna',
-    fromEmail: 'Portfolio Inbox',
-    subject: lang === 'en'
-      ? 'Quick Guide: Useful Apps Inside This Portfolio'
-      : 'Panduan Singkat: Aplikasi Berguna di Portofolio Ini',
-    preview: lang === 'en'
-      ? 'Explore Recruiter Hub, VS Code Explorer, Mail, and interactive games...'
-      : 'Jelajahi CV & Recruiter Hub, VS Code Explorer, Mail, dan game interaktif...',
-    date: lang === 'en' ? 'Info' : 'Info',
-    body: lang === 'en'
-      ? `Quick map of what you can try here:\n\n- Curriculum Vitae (Recruiter Hub): Filter projects by tech stack, switch ID/EN, and export CV.\n- VS Code: Inspect architecture & code snippets from Tatagih, SIGAP, and this OS, plus a live HTML/CSS playground.\n- Code Breaker, Solitaire & Chess: Win any game to unlock a downloadable achievement certificate (PNG).\n- Language Toggle: Switch IND / ENG anytime from the bottom-right taskbar.`
-      : `Peta singkat aplikasi yang bisa Anda coba di sini:\n\n- Curriculum Vitae (Recruiter Hub): Filter proyek berdasarkan tech stack, ganti bahasa ID/EN, dan cetak/unduh CV.\n- VS Code: Lihat cuplikan kode dan catatan arsitektur dari Tatagih, SIGAP, dan OS ini, ditambah live playground HTML/CSS.\n- Code Breaker, Solitaire & Catur: Menangkan salah satu game untuk mendapatkan sertifikat pencapaian yang bisa diunduh (PNG).\n- Ganti Bahasa: Klik tombol IND / ENG di taskbar kanan bawah kapan saja.`
+      ? `A quick overview of how I handle projects:\n\n1. Scope & clarity first — align on user flows and constraints before coding.\n2. Lean implementation — keep dependencies minimal so apps stay fast on mobile and desktop.\n3. Transparent progress — regular updates, clean Git history, and testable milestones.\n\nYou can also inspect real code snippets from my projects inside the VS Code app on the desktop.`
+      : `Gambaran singkat cara saya mengerjakan proyek:\n\n1. Kejelasan kebutuhan — menyepakati alur pengguna dan batasan teknis sebelum menulis kode.\n2. Implementasi ringan — menjaga dependensi tetap efisien agar aplikasi cepat di desktop maupun ponsel.\n3. Progres transparan — pembaruan berkala, riwayat Git rapi, dan target rilis yang terukur.\n\nAnda juga bisa melihat contoh cuplikan kode proyek saya langsung melalui aplikasi VS Code di desktop.`
   }
 ];
 
-const getTemplates = (lang) => [
-  {
+const TOPIC_PRESETS = {
+  fulltime: {
     id: 'fulltime',
-    label: lang === 'en' ? 'Full-Time Role' : 'Tawaran Full-Time',
-    subject: lang === 'en'
-      ? 'Interview Invitation — Full-Stack / Mobile Developer'
-      : 'Undangan Diskusi — Posisi Full-Stack / Mobile Developer',
-    body: lang === 'en'
-      ? 'Hi Agung,\n\nWe reviewed your portfolio and would like to discuss a developer opportunity on our team.\n\nRole / Company:\nWork Model (Remote / Hybrid / Onsite):\nPreferred Schedule:'
-      : 'Halo Agung,\n\nKami sudah melihat portofolio Anda dan tertarik berdiskusi mengenai posisi developer di tim kami.\n\nPosisi / Perusahaan:\nSistem Kerja (Remote / Hybrid / Onsite):\nJadwal Diskusi:'
+    labelId: 'Tawaran Kerja Full-Time',
+    labelEn: 'Full-Time Role Inquiry',
+    subjectId: 'Diskusi Peluang Kerja — Full-Stack / Mobile Developer',
+    subjectEn: 'Role Inquiry — Full-Stack / Mobile Developer',
+    bodyId: 'Halo Agung,\n\nKami tertarik berdiskusi mengenai posisi developer di tim kami.\n\nPerusahaan / Posisi:\nSistem Kerja (Remote / Hybrid / Onsite):\nJadwal yang cocok:',
+    bodyEn: 'Hi Agung,\n\nWe would like to discuss a developer role on our team.\n\nCompany / Role:\nWork Model (Remote / Hybrid / Onsite):\nPreferred time to connect:'
   },
-  {
+  freelance: {
     id: 'freelance',
-    label: lang === 'en' ? 'Freelance Project' : 'Proyek Freelance',
-    subject: lang === 'en'
-      ? 'Project Inquiry — Web / Mobile App Development'
-      : 'Diskusi Proyek — Pembuatan Aplikasi Web / Mobile',
-    body: lang === 'en'
-      ? 'Hi Agung,\n\nI would like to discuss building a project with you.\n\nProject Overview:\nTarget Platform (Web / Android / iOS):\nEstimated Timeline:'
-      : 'Halo Agung,\n\nSaya ingin berdiskusi untuk pembuatan proyek aplikasi.\n\nGambaran Proyek:\nPlatform (Web / Android / iOS):\nPerkiraan Timeline:'
+    labelId: 'Proyek Freelance / Kontrak',
+    labelEn: 'Freelance / Contract Project',
+    subjectId: 'Diskusi Proyek — Aplikasi Web / Mobile',
+    subjectEn: 'Project Inquiry — Web / Mobile App',
+    bodyId: 'Halo Agung,\n\nSaya ingin mendiskusikan pembuatan proyek aplikasi.\n\nGambaran singkat proyek:\nPlatform target (Web / Android / iOS):\nTarget waktu:',
+    bodyEn: 'Hi Agung,\n\nI would like to discuss building a project with you.\n\nBrief overview:\nTarget platform (Web / Android / iOS):\nTimeline:'
   },
-  {
+  collab: {
     id: 'collab',
-    label: lang === 'en' ? 'Collaboration' : 'Kolaborasi',
-    subject: lang === 'en'
-      ? 'Collaboration Opportunity'
-      : 'Ajakan Kolaborasi Teknis',
-    body: lang === 'en'
-      ? 'Hi Agung,\n\nI loved exploring your Windows 11 portfolio and would love to connect or collaborate on:'
-      : 'Halo Agung,\n\nSaya tertarik dengan karya Anda di portofolio Windows 11 ini dan ingin berdiskusi / berkolaborasi mengenai:'
+    labelId: 'Kolaborasi / Diskusi Umum',
+    labelEn: 'Collaboration / General',
+    subjectId: 'Kolaborasi & Diskusi Teknis',
+    subjectEn: 'Collaboration & Technical Discussion',
+    bodyId: 'Halo Agung,\n\nSaya ingin berdiskusi mengenai:',
+    bodyEn: 'Hi Agung,\n\nI would love to connect and discuss:'
   }
-];
+};
 
-export const MailApp = ({ onLaunchApp, initialTemplate = null }) => {
+export const MailApp = ({ initialTemplate = null }) => {
   const { lang, t } = useLanguage();
   const inboxMessages = useMemo(() => getInboxMessages(lang), [lang]);
-  const templates = useMemo(() => getTemplates(lang), [lang]);
 
   const [folder, setFolder] = useState('inbox'); // 'inbox' | 'sent'
-  const [selectedId, setSelectedId] = useState('msg-availability');
+  const [selectedId, setSelectedId] = useState('msg-welcome');
+  const [readIds, setReadIds] = useState(() => ({ 'msg-welcome': true }));
+  const [searchQuery, setSearchQuery] = useState('');
   const [isComposing, setIsComposing] = useState(Boolean(initialTemplate));
   const [mobileDetailOpen, setMobileDetailOpen] = useState(Boolean(initialTemplate));
 
@@ -122,37 +108,74 @@ export const MailApp = ({ onLaunchApp, initialTemplate = null }) => {
   const [sendState, setSendState] = useState('idle'); // 'idle' | 'sending' | 'sent' | 'error'
   const [sendNotice, setSendNotice] = useState('');
 
-  const list = folder === 'inbox' ? inboxMessages : sentMessages;
-  const activeMessage = list.find((m) => m.id === selectedId) || list[0] || null;
+  const rawList = folder === 'inbox' ? inboxMessages : sentMessages;
+  const filteredList = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return rawList;
+    return rawList.filter((m) =>
+      m.subject.toLowerCase().includes(q) ||
+      m.from.toLowerCase().includes(q) ||
+      m.body.toLowerCase().includes(q)
+    );
+  }, [rawList, searchQuery]);
 
-  const applyTemplate = (tpl) => {
-    playClickSound();
-    setSubject(tpl.subject);
-    setMessageBody(tpl.body);
-    setSendState('idle');
-    setSendNotice('');
-  };
+  const activeMessage = filteredList.find((m) => m.id === selectedId) || filteredList[0] || null;
+  const unreadCount = inboxMessages.filter((m) => !readIds[m.id]).length;
 
-  const handleOpenCompose = () => {
+  const openCompose = (prefillSubject = '', prefillBody = '') => {
     playClickSound();
     setIsComposing(true);
     setMobileDetailOpen(true);
     setSendState('idle');
     setSendNotice('');
+    if (prefillSubject) setSubject(prefillSubject);
+    if (prefillBody) setMessageBody(prefillBody);
   };
 
-  const handleSelectMessage = (id) => {
+  const handleSelectMessage = (msg) => {
     playClickSound();
-    setSelectedId(id);
+    setSelectedId(msg.id);
+    setReadIds((prev) => ({ ...prev, [msg.id]: true }));
     setIsComposing(false);
     setMobileDetailOpen(true);
+  };
+
+  const handleDiscard = () => {
+    playClickSound();
+    setIsComposing(false);
+    setMobileDetailOpen(false);
+    setSubject('');
+    setMessageBody('');
+    setSendState('idle');
+    setSendNotice('');
+  };
+
+  const handleDeleteSent = (id) => {
+    playClickSound();
+    const updated = sentMessages.filter((m) => m.id !== id);
+    setSentMessages(updated);
+    try {
+      localStorage.setItem('ak_mail_sent_v1', JSON.stringify(updated));
+    } catch {}
+    setSelectedId(updated[0]?.id || null);
+  };
+
+  const handlePresetChange = (e) => {
+    const key = e.target.value;
+    if (!key || !TOPIC_PRESETS[key]) return;
+    const p = TOPIC_PRESETS[key];
+    playClickSound();
+    setSubject(lang === 'en' ? p.subjectEn : p.subjectId);
+    setMessageBody(lang === 'en' ? p.bodyEn : p.bodyId);
+    setSendState('idle');
+    setSendNotice('');
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!senderName.trim() || !senderEmail.trim() || !subject.trim() || !messageBody.trim()) {
       setSendState('error');
-      setSendNotice(t('Mohon lengkapi seluruh kolom sebelum mengirim.', 'Please fill in all fields before sending.'));
+      setSendNotice(t('Lengkapi nama, email, subjek, dan isi pesan.', 'Please fill in your name, email, subject, and message.'));
       return;
     }
 
@@ -168,13 +191,12 @@ export const MailApp = ({ onLaunchApp, initialTemplate = null }) => {
       _captcha: 'false'
     };
 
-    const newSentRecord = {
+    const newSent = {
       id: `sent-${Date.now()}`,
-      from: `${senderName.trim()} (${senderEmail.trim()})`,
-      fromEmail: senderEmail.trim(),
-      to: INITIAL_USER.email,
+      from: senderName.trim(),
+      role: senderEmail.trim(),
       subject: subject.trim(),
-      preview: messageBody.trim().slice(0, 90),
+      preview: messageBody.trim().replace(/\s+/g, ' ').slice(0, 90),
       date: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       body: messageBody.trim()
     };
@@ -189,20 +211,17 @@ export const MailApp = ({ onLaunchApp, initialTemplate = null }) => {
         body: JSON.stringify(payload)
       });
 
-      if (!res.ok) throw new Error('Network error');
+      if (!res.ok) throw new Error('Delivery failed');
 
-      const updatedSent = [newSentRecord, ...sentMessages].slice(0, 20);
-      setSentMessages(updatedSent);
+      const updated = [newSent, ...sentMessages].slice(0, 20);
+      setSentMessages(updated);
       try {
-        localStorage.setItem('ak_mail_sent_v1', JSON.stringify(updatedSent));
+        localStorage.setItem('ak_mail_sent_v1', JSON.stringify(updated));
       } catch {}
 
       playHackerSuccessSound();
       setSendState('sent');
-      setSendNotice(t(
-        'Pesan berhasil dikirim ke kotak masuk Agung Krisna.',
-        'Message sent successfully to Agung Krisna\'s inbox.'
-      ));
+      setSendNotice(t('Pesan berhasil terkirim ke kotak masuk Agung Krisna.', 'Message delivered to Agung Krisna\'s inbox.'));
       setSenderName('');
       setSenderEmail('');
       setSubject('');
@@ -210,267 +229,288 @@ export const MailApp = ({ onLaunchApp, initialTemplate = null }) => {
     } catch {
       setSendState('error');
       setSendNotice(t(
-        'Pengiriman langsung gagal (mungkin offline atau diblokir). Gunakan tombol Buka App Email di bawah.',
-        'Direct delivery failed (possibly offline or blocked). Use the Open Email Client button below.'
+        'Pengiriman langsung gagal. Anda dapat menggunakan tombol Buka Aplikasi Email.',
+        'Direct delivery failed. You can use the Open Email Client button.'
       ));
     }
   };
 
-  const mailtoHref = `mailto:${INITIAL_USER.email}?subject=${encodeURIComponent(subject || 'Diskusi Portofolio')}&body=${encodeURIComponent(
+  const mailtoHref = `mailto:${INITIAL_USER.email}?subject=${encodeURIComponent(subject || 'Halo Agung')}&body=${encodeURIComponent(
     `${messageBody}\n\n--\n${senderName} (${senderEmail})`
   )}`;
 
   return (
-    <div className={`mail-app ${mobileDetailOpen ? 'is-mobile-detail' : ''}`}>
-      {/* Left Folders Sidebar */}
-      <aside className="mail-sidebar">
-        <button type="button" className="mail-compose-btn" onClick={handleOpenCompose}>
-          <PenSquare size={15} />
-          <span>{t('Tulis Pesan', 'New Mail')}</span>
-        </button>
+    <div className={`wmail ${mobileDetailOpen ? 'is-mobile-detail' : ''}`}>
+      {/* Authentic Windows 11 Mail Top Command Bar */}
+      <header className="wmail-ribbon">
+        <div className="wmail-ribbon-left">
+          <button type="button" className="wmail-primary-cmd" onClick={() => openCompose()}>
+            <FileEdit size={14} />
+            <span>{t('Pesan baru', 'New mail')}</span>
+          </button>
 
-        <nav className="mail-nav" aria-label="Mail folders">
+          {!isComposing && activeMessage && (
+            <button
+              type="button"
+              className="wmail-cmd-btn"
+              onClick={() => openCompose(`Re: ${activeMessage.subject}`)}
+            >
+              <Reply size={14} />
+              <span>{t('Balas', 'Reply')}</span>
+            </button>
+          )}
+
+          {!isComposing && folder === 'sent' && activeMessage && (
+            <button
+              type="button"
+              className="wmail-cmd-btn"
+              onClick={() => handleDeleteSent(activeMessage.id)}
+              title={t('Hapus dari Terkirim', 'Delete from Sent')}
+            >
+              <Trash2 size={14} />
+              <span>{t('Hapus', 'Delete')}</span>
+            </button>
+          )}
+        </div>
+
+        <div className="wmail-search-box">
+          <Search size={13} />
+          <input
+            type="text"
+            className="selectable"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder={t('Cari pesan...', 'Search mail...')}
+            aria-label="Search mail"
+          />
+        </div>
+      </header>
+
+      {/* Main 3-Pane Windows Mail Layout */}
+      <div className="wmail-body">
+        {/* Left Navigation Rail */}
+        <aside className="wmail-folders" aria-label="Folders">
+          <div className="wmail-folder-group-label">{t('Folder', 'Folders')}</div>
           <button
             type="button"
-            className={`mail-nav-item ${folder === 'inbox' && !isComposing ? 'is-active' : ''}`}
+            className={`wmail-folder-btn ${folder === 'inbox' && !isComposing ? 'is-active' : ''}`}
             onClick={() => {
               playClickSound();
               setFolder('inbox');
               setIsComposing(false);
-              setSelectedId(inboxMessages[0]?.id || null);
               setMobileDetailOpen(false);
+              setSelectedId(inboxMessages[0]?.id || null);
             }}
           >
             <Inbox size={15} />
-            <span className="mail-nav-label">{t('Kotak Masuk', 'Inbox')}</span>
-            <span className="mail-nav-count">{inboxMessages.length}</span>
+            <span className="wmail-folder-name">{t('Kotak Masuk', 'Inbox')}</span>
+            {unreadCount > 0 && <span className="wmail-folder-badge">{unreadCount}</span>}
           </button>
 
           <button
             type="button"
-            className={`mail-nav-item ${folder === 'sent' && !isComposing ? 'is-active' : ''}`}
+            className={`wmail-folder-btn ${folder === 'sent' && !isComposing ? 'is-active' : ''}`}
             onClick={() => {
               playClickSound();
               setFolder('sent');
               setIsComposing(false);
-              setSelectedId(sentMessages[0]?.id || null);
               setMobileDetailOpen(false);
+              setSelectedId(sentMessages[0]?.id || null);
             }}
           >
             <Send size={15} />
-            <span className="mail-nav-label">{t('Terkirim', 'Sent')}</span>
-            {sentMessages.length > 0 && <span className="mail-nav-count">{sentMessages.length}</span>}
+            <span className="wmail-folder-name">{t('Terkirim', 'Sent Items')}</span>
+            {sentMessages.length > 0 && <span className="wmail-folder-count">{sentMessages.length}</span>}
           </button>
-        </nav>
+        </aside>
 
-        <div className="mail-account-card">
-          <div className="mail-account-label">{t('Kontak Langsung', 'Direct Contact')}</div>
-          <div className="mail-account-email">{t('Kirim lewat formulir', 'Send via form')}</div>
-          <button type="button" className="mail-copy-btn" onClick={handleOpenCompose}>
-            <PenSquare size={13} />
-            <span>{t('Buka Formulir', 'Open Form')}</span>
-          </button>
-        </div>
-      </aside>
+        {/* Middle Message List */}
+        <section className="wmail-list" aria-label="Messages">
+          <div className="wmail-list-head">
+            <span>{folder === 'inbox' ? t('Kotak Masuk', 'Inbox') : t('Terkirim', 'Sent Items')}</span>
+            <span className="wmail-list-total">{filteredList.length}</span>
+          </div>
 
-      {/* Middle Message List */}
-      <section className="mail-list-pane" aria-label="Message list">
-        <div className="mail-pane-header">
-          <span className="mail-pane-title">
-            {folder === 'inbox' ? t('Kotak Masuk', 'Inbox') : t('Terkirim', 'Sent')}
-          </span>
-          <span className="mail-pane-count">{list.length}</span>
-        </div>
+          <div className="wmail-list-rows">
+            {filteredList.length === 0 ? (
+              <div className="wmail-empty">
+                <MailIcon size={22} opacity={0.35} />
+                <span>{t('Tidak ada pesan.', 'No messages.')}</span>
+              </div>
+            ) : (
+              filteredList.map((msg) => {
+                const isSelected = !isComposing && activeMessage?.id === msg.id;
+                const isUnread = folder === 'inbox' && !readIds[msg.id];
+                return (
+                  <button
+                    key={msg.id}
+                    type="button"
+                    className={`wmail-row ${isSelected ? 'is-selected' : ''} ${isUnread ? 'is-unread' : ''}`}
+                    onClick={() => handleSelectMessage(msg)}
+                  >
+                    <div className="wmail-row-avatar">
+                      {msg.from.slice(0, 2).toUpperCase()}
+                    </div>
+                    <div className="wmail-row-content">
+                      <div className="wmail-row-top">
+                        <span className="wmail-row-sender">{msg.from}</span>
+                        <span className="wmail-row-date">{msg.date}</span>
+                      </div>
+                      <div className="wmail-row-subject">{msg.subject}</div>
+                      <div className="wmail-row-preview">{msg.preview}</div>
+                    </div>
+                  </button>
+                );
+              })
+            )}
+          </div>
+        </section>
 
-        <div className="mail-list-scroll">
-          {list.length === 0 ? (
-            <div className="mail-empty-list">
-              <MailIcon size={24} opacity={0.4} />
-              <span>{t('Belum ada pesan terkirim.', 'No sent messages yet.')}</span>
-            </div>
-          ) : (
-            list.map((msg) => (
-              <button
-                key={msg.id}
-                type="button"
-                className={`mail-list-item ${!isComposing && activeMessage?.id === msg.id ? 'is-selected' : ''}`}
-                onClick={() => handleSelectMessage(msg.id)}
-              >
-                <div className="mail-item-top">
-                  <span className="mail-item-from">{msg.from}</span>
-                  <span className="mail-item-date">{msg.date}</span>
+        {/* Right Reading / Compose Surface */}
+        <main className="wmail-pane">
+          <div className="wmail-mobile-bar">
+            <button
+              type="button"
+              className="wmail-cmd-btn"
+              onClick={() => { playClickSound(); setMobileDetailOpen(false); }}
+            >
+              <ArrowLeft size={14} />
+              <span>{t('Kembali', 'Back')}</span>
+            </button>
+          </div>
+
+          {isComposing ? (
+            <form className="wmail-compose" onSubmit={handleSubmit}>
+              {/* Compose Action Strip */}
+              <div className="wmail-compose-bar">
+                <div className="wmail-compose-actions">
+                  <button
+                    type="submit"
+                    className="wmail-primary-cmd"
+                    disabled={sendState === 'sending'}
+                  >
+                    {sendState === 'sending' ? <Loader2 size={14} className="wmail-spin" /> : <Send size={14} />}
+                    <span>{sendState === 'sending' ? t('Mengirim...', 'Sending...') : t('Kirim', 'Send')}</span>
+                  </button>
+
+                  <button type="button" className="wmail-cmd-btn" onClick={handleDiscard}>
+                    <Trash2 size={14} />
+                    <span>{t('Batal', 'Discard')}</span>
+                  </button>
                 </div>
-                <div className="mail-item-subject">{msg.subject}</div>
-                <div className="mail-item-preview">{msg.preview}</div>
-              </button>
-            ))
-          )}
-        </div>
-      </section>
 
-      {/* Right Reading / Compose Pane */}
-      <main className="mail-detail-pane">
-        <div className="mail-mobile-backbar">
-          <button
-            type="button"
-            className="mail-back-btn"
-            onClick={() => { playClickSound(); setMobileDetailOpen(false); }}
-          >
-            <ArrowLeft size={14} />
-            <span>{t('Kembali ke Daftar', 'Back to List')}</span>
-          </button>
-        </div>
-
-        {isComposing ? (
-          <div className="mail-compose-view">
-            <div className="mail-compose-head">
-              <h2>{t('Kirim Pesan ke Agung Krisna', 'Send Message to Agung Krisna')}</h2>
-              <p>
-                {t(
-                  'Pilih template cepat atau tulis pesan langsung. Pesan akan diteruskan ke email pribadi Agung.',
-                  'Pick a quick template or write directly. Messages are delivered to Agung\'s personal inbox.'
-                )}
-              </p>
-            </div>
-
-            <div className="mail-templates-row">
-              {templates.map((tpl) => (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  className="mail-tpl-chip"
-                  onClick={() => applyTemplate(tpl)}
+                <select
+                  className="wmail-preset-select"
+                  defaultValue=""
+                  onChange={handlePresetChange}
+                  aria-label="Template topik"
                 >
-                  {tpl.label}
-                </button>
-              ))}
-            </div>
+                  <option value="" disabled>{t('Isi cepat topik...', 'Quick topic...')}</option>
+                  {Object.values(TOPIC_PRESETS).map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {lang === 'en' ? p.labelEn : p.labelId}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <form className="mail-form" onSubmit={handleSubmit}>
-              <div className="mail-form-row">
-                <label className="mail-field">
-                  <span>{t('Nama Anda', 'Your Name')}</span>
+              {/* Authentic Borderless Email Header Lines */}
+              <div className="wmail-compose-headers">
+                <div className="wmail-header-line">
+                  <span className="wmail-line-label">{t('Kepada', 'To')}</span>
+                  <span className="wmail-recipient-pill">Agung Krisna</span>
+                </div>
+
+                <div className="wmail-header-line wmail-from-line">
+                  <span className="wmail-line-label">{t('Dari', 'From')}</span>
                   <input
                     type="text"
-                    className="selectable"
+                    className="wmail-line-input selectable"
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
-                    placeholder={t('Contoh: Budi (HR Tech)', 'e.g. Alex (Tech Recruiter)')}
+                    placeholder={t('Nama Anda', 'Your name')}
                     required
                   />
-                </label>
-
-                <label className="mail-field">
-                  <span>{t('Email Anda', 'Your Email')}</span>
+                  <span className="wmail-line-sep" aria-hidden="true">|</span>
                   <input
                     type="email"
-                    className="selectable"
+                    className="wmail-line-input selectable"
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
-                    placeholder="name@company.com"
+                    placeholder={t('Alamat email Anda', 'Your email address')}
                     required
                   />
-                </label>
+                </div>
+
+                <div className="wmail-header-line">
+                  <input
+                    type="text"
+                    className="wmail-subject-input selectable"
+                    value={subject}
+                    onChange={(e) => setSubject(e.target.value)}
+                    placeholder={t('Tambahkan subjek', 'Add a subject')}
+                    required
+                  />
+                </div>
               </div>
-
-              <label className="mail-field">
-                <span>{t('Subjek', 'Subject')}</span>
-                <input
-                  type="text"
-                  className="selectable"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder={t('Topik pesan...', 'Message subject...')}
-                  required
-                />
-              </label>
-
-              <label className="mail-field mail-field-grow">
-                <span>{t('Pesan', 'Message')}</span>
-                <textarea
-                  className="selectable"
-                  rows={6}
-                  value={messageBody}
-                  onChange={(e) => setMessageBody(e.target.value)}
-                  placeholder={t('Tulis detail kebutuhan, tawaran kerja, atau jadwal diskusi...', 'Write project details, role info, or preferred schedule...')}
-                  required
-                />
-              </label>
 
               {sendNotice && (
-                <div className={`mail-notice is-${sendState}`} role="status">
+                <div className={`wmail-status-banner is-${sendState}`} role="status">
                   {sendState === 'sent' ? <CheckCircle2 size={15} /> : <AlertCircle size={15} />}
                   <span>{sendNotice}</span>
+                  {sendState === 'error' && (
+                    <a href={mailtoHref} className="wmail-fallback-link">
+                      <span>{t('Buka Aplikasi Email', 'Open Email Client')}</span>
+                      <ExternalLink size={12} />
+                    </a>
+                  )}
                 </div>
               )}
 
-              <div className="mail-form-footer">
-                <div className="mail-fallbacks">
-                  <a href={mailtoHref} className="mail-secondary-btn">
-                    <ExternalLink size={13} />
-                    <span>{t('Buka App Email', 'Email Client')}</span>
-                  </a>
-                </div>
-
-                <button
-                  type="submit"
-                  className="mail-submit-btn"
-                  disabled={sendState === 'sending'}
-                >
-                  {sendState === 'sending' ? <Loader2 size={14} className="mail-spin" /> : <Send size={14} />}
-                  <span>{sendState === 'sending' ? t('Mengirim...', 'Sending...') : t('Kirim Email', 'Send Email')}</span>
-                </button>
-              </div>
+              <textarea
+                className="wmail-editor selectable"
+                value={messageBody}
+                onChange={(e) => setMessageBody(e.target.value)}
+                placeholder={t('Tulis pesan Anda di sini...', 'Type your message here...')}
+                required
+              />
             </form>
-          </div>
-        ) : activeMessage ? (
-          <article className="mail-read-view">
-            <header className="mail-read-header">
-              <h2 className="mail-read-subject">{activeMessage.subject}</h2>
-              <div className="mail-read-meta">
-                <div className="mail-avatar-badge">AK</div>
-                <div>
-                  <div className="mail-read-from">{activeMessage.from}</div>
-                  <div className="mail-read-email">{activeMessage.fromEmail}</div>
+          ) : activeMessage ? (
+            <article className="wmail-reader">
+              <header className="wmail-reader-head">
+                <h1 className="wmail-reader-subject">{activeMessage.subject}</h1>
+                <div className="wmail-reader-sender-row">
+                  <div className="wmail-row-avatar is-lg">
+                    {activeMessage.from.slice(0, 2).toUpperCase()}
+                  </div>
+                  <div className="wmail-reader-meta">
+                    <div className="wmail-reader-name">{activeMessage.from}</div>
+                    <div className="wmail-reader-role">{activeMessage.role}</div>
+                  </div>
+                  <div className="wmail-reader-right">
+                    <span className="wmail-reader-date">{activeMessage.date}</span>
+                    <button
+                      type="button"
+                      className="wmail-cmd-btn"
+                      onClick={() => openCompose(`Re: ${activeMessage.subject}`)}
+                    >
+                      <Reply size={14} />
+                      <span>{t('Balas', 'Reply')}</span>
+                    </button>
+                  </div>
                 </div>
-                <span className="mail-read-date">{activeMessage.date}</span>
-              </div>
-            </header>
+              </header>
 
-            <div className="mail-read-body selectable">{activeMessage.body}</div>
-
-            <footer className="mail-read-actions">
-              <button type="button" className="mail-submit-btn" onClick={handleOpenCompose}>
-                <PenSquare size={14} />
-                <span>{t('Balas / Tulis Pesan', 'Reply / Compose')}</span>
-              </button>
-              {onLaunchApp && (
-                <>
-                  <button
-                    type="button"
-                    className="mail-secondary-btn"
-                    onClick={() => { playClickSound(); onLaunchApp('vscode'); }}
-                  >
-                    <span>{t('Buka VS Code', 'Open VS Code')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="mail-secondary-btn"
-                    onClick={() => { playClickSound(); onLaunchApp('recruiter'); }}
-                  >
-                    <span>{t('Lihat CV', 'View CV')}</span>
-                  </button>
-                </>
-              )}
-            </footer>
-          </article>
-        ) : (
-          <div className="mail-empty-detail">
-            <MailIcon size={30} opacity={0.35} />
-            <p>{t('Pilih pesan untuk dibaca atau klik Tulis Pesan.', 'Select a message to read or click New Mail.')}</p>
-          </div>
-        )}
-      </main>
+              <div className="wmail-reader-body selectable">{activeMessage.body}</div>
+            </article>
+          ) : (
+            <div className="wmail-empty">
+              <MailIcon size={28} opacity={0.3} />
+              <span>{t('Pilih pesan untuk dibaca.', 'Select a message to read.')}</span>
+            </div>
+          )}
+        </main>
+      </div>
     </div>
   );
 };
